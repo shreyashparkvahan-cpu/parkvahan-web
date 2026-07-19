@@ -7,29 +7,52 @@ import {
   Building2,
   Car,
   Check,
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
   Clock,
+  Facebook,
+  Instagram,
+  Linkedin,
   Mail,
   MapPin,
   Menu,
+  MessageCircle,
   ScanLine,
   ShieldCheck,
   Smartphone,
   X,
+  Youtube,
 } from "lucide-react"
 import Image from "next/image"
+import Link from "next/link"
+import { FAQ_GROUPS } from "@/lib/faq-content"
+import { AMBUGRID_URL, CONTACT_EMAIL, PLAY_STORE_URL, SOCIAL_URLS, WHATSAPP_URL } from "@/lib/site"
 
-type View = "home" | "features" | "solutions" | "community" | "contact"
+type View = "home" | "features" | "solutions" | "community" | "faq" | "contact"
 
-// TODO: replace with the real Play Store listing URL
-const PLAY_STORE_URL = "https://play.google.com/store/apps"
+function XLogo() {
+  return (
+    <svg viewBox="0 0 24 24" className="h-3.5 w-3.5 fill-current" aria-hidden="true">
+      <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+    </svg>
+  )
+}
+
+const SOCIALS = [
+  { label: "X (Twitter)", href: SOCIAL_URLS.x, icon: <XLogo /> },
+  { label: "LinkedIn", href: SOCIAL_URLS.linkedin, icon: <Linkedin className="h-4 w-4" /> },
+  { label: "YouTube", href: SOCIAL_URLS.youtube, icon: <Youtube className="h-4 w-4" /> },
+  { label: "Instagram", href: SOCIAL_URLS.instagram, icon: <Instagram className="h-4 w-4" /> },
+  { label: "Facebook", href: SOCIAL_URLS.facebook, icon: <Facebook className="h-4 w-4" /> },
+]
 
 const NAV: { key: View; label: string }[] = [
   { key: "home", label: "Home" },
   { key: "features", label: "Features" },
   { key: "solutions", label: "Solutions" },
   { key: "community", label: "Community" },
+  { key: "faq", label: "FAQ" },
   { key: "contact", label: "Contact" },
 ]
 
@@ -119,7 +142,7 @@ export default function Page() {
           <motion.div
             initial={{ opacity: 0, y: -16 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+            transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] as const }}
             className="relative mx-auto flex w-full max-w-[78rem] items-center gap-2 sm:gap-3"
           >
             <nav className="flex h-12 min-w-0 flex-1 items-center justify-between gap-3 rounded-full border border-foreground/10 bg-background/70 px-4 backdrop-blur-md sm:px-5 md:h-14 md:px-6">
@@ -223,17 +246,53 @@ export default function Page() {
               {view === "features" && <FeaturesView key="features" />}
               {view === "solutions" && <SolutionsView key="solutions" />}
               {view === "community" && <CommunityView key="community" />}
+              {view === "faq" && <FaqView key="faq" />}
               {view === "contact" && <ContactView key="contact" />}
             </AnimatePresence>
           </div>
 
           {/* Footer strip — visible on every view */}
-          <footer className="mt-8 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-center text-xs text-muted-foreground md:text-sm">
-            <span>© {new Date().getFullYear()} ParkVahan</span>
-            <span aria-hidden="true">·</span>
-            <span>
-              A product of <span className="font-medium text-foreground">AmbuGrid System</span>
-            </span>
+          <footer className="mx-auto mt-8 flex w-full max-w-7xl flex-col items-center justify-between gap-3 lg:flex-row">
+            <p className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-center text-xs text-muted-foreground md:text-sm">
+              <span>© {new Date().getFullYear()} ParkVahan</span>
+              <span aria-hidden="true">·</span>
+              <span>
+                A product of{" "}
+                <a
+                  href={AMBUGRID_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-medium text-foreground underline-offset-4 transition-colors hover:text-primary hover:underline"
+                >
+                  AmbuGrid System
+                </a>
+              </span>
+            </p>
+            <div className="flex items-center gap-4 text-xs md:text-sm">
+              <Link href="/privacy" className="text-muted-foreground transition-colors hover:text-foreground">
+                Privacy Policy
+              </Link>
+              <span aria-hidden="true" className="text-muted-foreground">
+                ·
+              </span>
+              <Link href="/terms" className="text-muted-foreground transition-colors hover:text-foreground">
+                Terms &amp; Conditions
+              </Link>
+            </div>
+            <div className="flex items-center gap-2">
+              {SOCIALS.map((s) => (
+                <a
+                  key={s.label}
+                  href={s.href}
+                  aria-label={s.label}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex h-8 w-8 items-center justify-center rounded-full border border-foreground/10 text-muted-foreground transition hover:border-primary/50 hover:text-primary"
+                >
+                  {s.icon}
+                </a>
+              ))}
+            </div>
           </footer>
         </div>
 
@@ -268,7 +327,7 @@ const stagger = {
 
 const item = {
   initial: { opacity: 0, y: 20 },
-  animate: { opacity: 1, y: 0, transition: { duration: 0.5, ease: [0.22, 1, 0.36, 1] } },
+  animate: { opacity: 1, y: 0, transition: { duration: 0.5, ease: [0.22, 1, 0.36, 1] as const } },
   exit: { opacity: 0, y: -12, transition: { duration: 0.25 } },
 }
 
@@ -497,7 +556,7 @@ function FeaturesView() {
             initial={{ opacity: 0, x: 48 }}
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, x: -48 }}
-            transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+            transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] as const }}
           >
             <PhoneCarousel screens={active.screens} />
           </motion.div>
@@ -834,8 +893,95 @@ function CommunityView() {
   )
 }
 
+/* -------------------------------- FAQ ------------------------------- */
+function FaqView() {
+  const [tab, setTab] = useState<(typeof FAQ_GROUPS)[number]["key"]>("customer")
+  const [openIndex, setOpenIndex] = useState<number | null>(0)
+  const active = FAQ_GROUPS.find((g) => g.key === tab)!
+
+  return (
+    <motion.div variants={stagger} initial="initial" animate="animate" exit="exit">
+      <motion.div variants={item} className="text-center">
+        <span className="text-xs font-semibold uppercase tracking-[0.22em] text-primary">FAQ</span>
+        <h2 className="mx-auto mt-4 max-w-2xl text-balance font-sans text-4xl font-medium tracking-tight text-foreground md:text-5xl">
+          Questions, answered.
+        </h2>
+        <p className="mx-auto mt-4 max-w-xl text-muted-foreground md:text-lg">
+          The most common questions from drivers, parking owners, and guards.
+        </p>
+      </motion.div>
+
+      {/* Audience tabs */}
+      <motion.div variants={item} className="mt-6 flex justify-center">
+        <div className="inline-flex rounded-full border border-foreground/10 bg-background/70 p-1 backdrop-blur-md">
+          {FAQ_GROUPS.map((g) => {
+            const isActive = tab === g.key
+            return (
+              <button
+                key={g.key}
+                onClick={() => {
+                  setTab(g.key)
+                  setOpenIndex(0)
+                }}
+                className="relative rounded-full px-3 py-1.5 text-xs sm:px-4 sm:text-sm md:px-5"
+              >
+                {isActive && (
+                  <motion.span
+                    layoutId="faq-pill"
+                    className="absolute inset-0 rounded-full bg-primary"
+                    transition={{ type: "spring", stiffness: 400, damping: 32 }}
+                  />
+                )}
+                <span
+                  className={`relative z-10 transition-colors ${
+                    isActive ? "font-semibold text-primary-foreground" : "text-muted-foreground hover:text-foreground"
+                  }`}
+                >
+                  {g.label}
+                </span>
+              </button>
+            )
+          })}
+        </div>
+      </motion.div>
+
+      {/* Accordion */}
+      <motion.div variants={item} className="mx-auto mt-8 w-full max-w-3xl">
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={tab}
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -16 }}
+            transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] as const }}
+            className="divide-y divide-foreground/10 rounded-2xl border border-foreground/10 bg-background/70 backdrop-blur-md"
+          >
+            {active.items.map((f, i) => {
+              const open = openIndex === i
+              return (
+                <div key={f.q}>
+                  <button
+                    onClick={() => setOpenIndex(open ? null : i)}
+                    aria-expanded={open}
+                    className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left"
+                  >
+                    <span className="text-sm font-medium text-foreground md:text-base">{f.q}</span>
+                    <ChevronDown
+                      className={`h-4 w-4 shrink-0 text-muted-foreground transition-transform ${open ? "rotate-180" : ""}`}
+                    />
+                  </button>
+                  {open && <p className="px-5 pb-4 text-sm leading-relaxed text-muted-foreground">{f.a}</p>}
+                </div>
+              )
+            })}
+          </motion.div>
+        </AnimatePresence>
+      </motion.div>
+    </motion.div>
+  )
+}
+
 /* ------------------------------ CONTACT ----------------------------- */
-const CONTACT_EMAIL = "support@parkvahan.com"
 // Optional: set NEXT_PUBLIC_WEB3FORMS_KEY (in .env.local or your host's env
 // settings) to deliver messages via web3forms.com without opening an email
 // app. The key is public-safe by design — it only lets people send TO you.
@@ -914,7 +1060,8 @@ function ContactView() {
 
         <motion.ul variants={stagger} className="mt-8 space-y-3">
           {[
-            { icon: Mail, label: "support@parkvahan.com", href: "mailto:support@parkvahan.com" },
+            { icon: Mail, label: CONTACT_EMAIL, href: `mailto:${CONTACT_EMAIL}` },
+            ...(WHATSAPP_URL ? [{ icon: MessageCircle, label: "Chat with us on WhatsApp", href: WHATSAPP_URL }] : []),
             { icon: Clock, label: "Mon–Sat, 9 AM – 7 PM", href: null },
             { icon: MapPin, label: "Serving 12 cities across India", href: null },
           ].map((c) => (

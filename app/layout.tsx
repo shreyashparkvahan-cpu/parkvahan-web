@@ -1,31 +1,115 @@
-import type { Metadata } from 'next'
+import type { Metadata, Viewport } from 'next'
 import { Poppins } from 'next/font/google'
 import { Analytics } from '@vercel/analytics/next'
 import './globals.css'
+import { AMBUGRID_URL, COMPANY_NAME, CONTACT_EMAIL, PLAY_STORE_URL, SITE_NAME, SITE_URL, SOCIAL_URLS } from '@/lib/site'
+import { FAQ_GROUPS } from '@/lib/faq-content'
 
 const poppins = Poppins({ subsets: ["latin"], weight: ["300", "400", "500", "600", "700"], variable: '--font-poppins', display: 'swap' });
 
+const TITLE = 'ParkVahan – Smart Parking App: Find, Reserve & Pay for Parking'
+const DESCRIPTION =
+  'Find nearby parking on a live map, reserve a slot, pay securely, and enter with a QR code. ParkVahan is the smart parking Android app for drivers, parking owners, and guards across India.'
+
 export const metadata: Metadata = {
-  title: 'ParkVahan - Smart Parking Solutions',
-  description: 'Find and reserve smart parking before you arrive. Enterprise-grade parking management powered by AI.',
-  generator: 'v0.app',
+  metadataBase: new URL(SITE_URL),
+  applicationName: SITE_NAME,
+  title: {
+    default: TITLE,
+    template: `%s | ${SITE_NAME}`,
+  },
+  description: DESCRIPTION,
+  keywords: [
+    'smart parking app',
+    'parking booking app India',
+    'find parking near me',
+    'reserve parking online',
+    'book parking slot',
+    'parking management system',
+    'QR code parking',
+    'parking owner dashboard',
+    'ParkVahan',
+    'AmbuGrid System',
+  ],
+  authors: [{ name: COMPANY_NAME, url: AMBUGRID_URL }],
+  creator: COMPANY_NAME,
+  publisher: COMPANY_NAME,
+  category: 'travel',
+  alternates: { canonical: '/' },
   openGraph: {
-    title: 'ParkVahan - Smart Parking Solutions',
-    description: 'Find and reserve smart parking before you arrive.',
-    url: 'https://parkvahan.com',
-    siteName: 'ParkVahan',
     type: 'website',
+    url: SITE_URL,
+    siteName: SITE_NAME,
+    locale: 'en_IN',
+    title: TITLE,
+    description: DESCRIPTION,
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'ParkVahan - Smart Parking Solutions',
-    description: 'Find and reserve smart parking before you arrive.',
+    title: TITLE,
+    description: DESCRIPTION,
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      'max-image-preview': 'large',
+      'max-snippet': -1,
+      'max-video-preview': -1,
+    },
   },
   icons: {
-    icon: '/logo.png',
-    apple: '/logo.png',
+    icon: [
+      { url: '/favicon-32.png', sizes: '32x32', type: 'image/png' },
+      { url: '/icon-192.png', sizes: '192x192', type: 'image/png' },
+    ],
+    apple: '/apple-icon-180.png',
   },
 }
+
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  themeColor: '#000000',
+}
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Organization',
+    name: SITE_NAME,
+    url: SITE_URL,
+    logo: `${SITE_URL}/icon-192.png`,
+    description: 'Smart parking platform for drivers, parking owners, and guards.',
+    email: CONTACT_EMAIL,
+    areaServed: 'IN',
+    parentOrganization: { '@type': 'Organization', name: COMPANY_NAME, url: AMBUGRID_URL },
+    sameAs: Object.values(SOCIAL_URLS),
+    contactPoint: { '@type': 'ContactPoint', email: CONTACT_EMAIL, contactType: 'customer support' },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'MobileApplication',
+    name: SITE_NAME,
+    operatingSystem: 'Android',
+    applicationCategory: 'TravelApplication',
+    installUrl: PLAY_STORE_URL,
+    description: DESCRIPTION,
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'INR' },
+    publisher: { '@type': 'Organization', name: COMPANY_NAME, url: AMBUGRID_URL },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: FAQ_GROUPS.flatMap((group) => group.items).map((item) => ({
+      '@type': 'Question',
+      name: item.q,
+      acceptedAnswer: { '@type': 'Answer', text: item.a },
+    })),
+  },
+]
 
 export default function RootLayout({
   children,
@@ -36,13 +120,7 @@ export default function RootLayout({
     <html lang="en" className={`${poppins.variable} bg-background`}>
       <head>
         <script type="application/ld+json" suppressHydrationWarning>
-          {JSON.stringify({
-            '@context': 'https://schema.org',
-            '@type': 'Organization',
-            name: 'ParkVahan',
-            description: 'Smart parking solutions platform',
-            url: 'https://parkvahan.com',
-          })}
+          {JSON.stringify(jsonLd)}
         </script>
       </head>
       <body className="font-sans antialiased bg-background text-foreground">
