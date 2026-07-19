@@ -226,6 +226,15 @@ export default function Page() {
               {view === "contact" && <ContactView key="contact" />}
             </AnimatePresence>
           </div>
+
+          {/* Footer strip — visible on every view */}
+          <footer className="mt-8 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-center text-xs text-muted-foreground md:text-sm">
+            <span>© {new Date().getFullYear()} ParkVahan</span>
+            <span aria-hidden="true">·</span>
+            <span>
+              A product of <span className="font-medium text-foreground">AmbuGrid System</span>
+            </span>
+          </footer>
         </div>
 
         {/* Section dots — shows position, click to jump */}
