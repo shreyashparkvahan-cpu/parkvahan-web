@@ -22,8 +22,8 @@ export const metadata: Metadata = {
     description: 'Find and reserve smart parking before you arrive.',
   },
   icons: {
-    icon: '/icon.svg',
-    apple: '/apple-icon.png',
+    icon: '/logo.png',
+    apple: '/logo.png',
   },
 }
 

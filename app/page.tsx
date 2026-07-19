@@ -1,11 +1,29 @@
 "use client"
 
-import { useState } from "react"
-import { AnimatePresence, motion } from "framer-motion"
-import { ArrowUpRight, Check, Zap, MapPin, TrendingUp, Users, Lock, Clock, Navigation2 } from "lucide-react"
+import { useEffect, useRef, useState } from "react"
+import { AnimatePresence, animate, motion, useMotionValue } from "framer-motion"
+import {
+  ArrowUpRight,
+  Building2,
+  Car,
+  Check,
+  ChevronLeft,
+  ChevronRight,
+  Clock,
+  Mail,
+  MapPin,
+  Menu,
+  ScanLine,
+  ShieldCheck,
+  Smartphone,
+  X,
+} from "lucide-react"
 import Image from "next/image"
 
 type View = "home" | "features" | "solutions" | "community" | "contact"
+
+// TODO: replace with the real Play Store listing URL
+const PLAY_STORE_URL = "https://play.google.com/store/apps"
 
 const NAV: { key: View; label: string }[] = [
   { key: "home", label: "Home" },
@@ -17,6 +35,63 @@ const NAV: { key: View; label: string }[] = [
 
 export default function Page() {
   const [view, setView] = useState<View>("home")
+  const [menuOpen, setMenuOpen] = useState(false)
+  const viewRef = useRef(view)
+  viewRef.current = view
+  const lastSwitchRef = useRef(0)
+
+  // Scrolling (wheel / touch swipe) moves to the next or previous tab.
+  useEffect(() => {
+    const go = (dir: 1 | -1) => {
+      const idx = NAV.findIndex((n) => n.key === viewRef.current)
+      const next = idx + dir
+      if (next < 0 || next >= NAV.length) return
+      lastSwitchRef.current = Date.now()
+      setView(NAV[next].key)
+      window.scrollTo({ top: 0 })
+    }
+
+    // Only hijack when the page itself has nowhere left to scroll,
+    // so tall views on small screens still scroll normally first.
+    const edgeState = () => {
+      const el = document.scrollingElement
+      if (!el) return { atTop: true, atBottom: true }
+      return {
+        atTop: el.scrollTop <= 4,
+        atBottom: el.scrollTop + el.clientHeight >= el.scrollHeight - 4,
+      }
+    }
+
+    const onWheel = (e: WheelEvent) => {
+      if (Date.now() - lastSwitchRef.current < 1200) return
+      if (Math.abs(e.deltaY) < 24) return
+      const { atTop, atBottom } = edgeState()
+      if (e.deltaY > 0 && atBottom) go(1)
+      else if (e.deltaY < 0 && atTop) go(-1)
+    }
+
+    let touchStartY = 0
+    const onTouchStart = (e: TouchEvent) => {
+      touchStartY = e.touches[0].clientY
+    }
+    const onTouchEnd = (e: TouchEvent) => {
+      if (Date.now() - lastSwitchRef.current < 1200) return
+      const dy = touchStartY - e.changedTouches[0].clientY
+      if (Math.abs(dy) < 70) return
+      const { atTop, atBottom } = edgeState()
+      if (dy > 0 && atBottom) go(1)
+      else if (dy < 0 && atTop) go(-1)
+    }
+
+    window.addEventListener("wheel", onWheel, { passive: true })
+    window.addEventListener("touchstart", onTouchStart, { passive: true })
+    window.addEventListener("touchend", onTouchEnd, { passive: true })
+    return () => {
+      window.removeEventListener("wheel", onWheel)
+      window.removeEventListener("touchstart", onTouchStart)
+      window.removeEventListener("touchend", onTouchEnd)
+    }
+  }, [])
 
   return (
     <main className="min-h-screen bg-foreground p-3 md:p-5">
@@ -41,53 +116,105 @@ export default function Page() {
         {/* Content */}
         <div className="relative flex flex-1 flex-col px-4 pt-5 pb-6 md:px-8 md:pt-6 md:pb-10">
           {/* Nav */}
-          <motion.nav
+          <motion.div
             initial={{ opacity: 0, y: -16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-            className="mx-auto flex w-full max-w-[78rem] items-center justify-between gap-3 rounded-full bg-primary px-5 py-2 shadow-[0_8px_30px_-12px_rgba(254,174,6,0.5)] md:px-7 md:py-2.5"
+            className="relative mx-auto flex w-full max-w-[78rem] items-center gap-2 sm:gap-3"
           >
-            <button onClick={() => setView("home")} className="flex items-center gap-2">
-              <span className="flex h-6 w-6 items-center justify-center">
-                <Navigation2 className="h-5 w-5 text-background" />
-              </span>
-              <span className="text-base font-semibold tracking-tight">
-                <span className="text-background">Park</span>
-                <span className="text-primary-foreground/90">Vahan</span>
-              </span>
-            </button>
-            <ul className="hidden flex-1 items-center justify-center gap-1 md:flex">
-              {NAV.map((item) => {
-                const active = view === item.key
-                return (
-                  <li key={item.key} className="relative">
-                    <button
-                      onClick={() => setView(item.key)}
-                      className={`relative rounded-full px-4 py-1 text-sm transition-colors ${
-                        active ? "text-background font-semibold" : "text-primary-foreground/80 hover:text-background"
-                      }`}
-                    >
-                      {active && (
-                        <motion.span
-                          layoutId="nav-pill"
-                          className="absolute inset-0 -z-0 rounded-full bg-primary-foreground/15"
-                          transition={{ type: "spring", stiffness: 400, damping: 32 }}
-                        />
-                      )}
-                      <span className="relative z-10">{item.label}</span>
-                    </button>
-                  </li>
-                )
-              })}
-            </ul>
+            <nav className="flex h-12 min-w-0 flex-1 items-center justify-between gap-3 rounded-full border border-foreground/10 bg-background/70 px-4 backdrop-blur-md sm:px-5 md:h-14 md:px-6">
+              <button onClick={() => setView("home")} className="flex shrink-0 items-center gap-2.5">
+                <Image
+                  src="/logo.png"
+                  alt="ParkVahan logo"
+                  width={32}
+                  height={32}
+                  className="h-7 w-7 rounded-lg object-cover md:h-8 md:w-8"
+                />
+                <span className="whitespace-nowrap text-base font-semibold tracking-tight">
+                  <span className="text-foreground">Park</span>
+                  <span className="text-primary">Vahan</span>
+                </span>
+              </button>
+              <ul className="hidden flex-1 items-center justify-center gap-1 lg:flex">
+                {NAV.map((item) => {
+                  const active = view === item.key
+                  return (
+                    <li key={item.key} className="relative">
+                      <button
+                        onClick={() => setView(item.key)}
+                        className={`relative rounded-full px-4 py-1.5 text-sm transition-colors ${
+                          active
+                            ? "font-semibold text-primary-foreground"
+                            : "text-muted-foreground hover:text-foreground"
+                        }`}
+                      >
+                        {active && (
+                          <motion.span
+                            layoutId="nav-pill"
+                            className="absolute inset-0 -z-0 rounded-full bg-primary"
+                            transition={{ type: "spring", stiffness: 400, damping: 32 }}
+                          />
+                        )}
+                        <span className="relative z-10">{item.label}</span>
+                      </button>
+                    </li>
+                  )
+                })}
+              </ul>
+
+              {/* Mobile menu toggle */}
+              <button
+                onClick={() => setMenuOpen(!menuOpen)}
+                aria-label="Toggle menu"
+                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-foreground lg:hidden"
+              >
+                {menuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+              </button>
+            </nav>
+
+            {/* Book Now — outside the nav pill, same height, arrow in a black circle */}
             <a
               href="#"
-              className="inline-flex h-9 items-center gap-2 rounded-full bg-foreground px-5 text-sm font-medium text-background shadow-sm transition hover:bg-foreground/90 md:h-10 md:px-6"
+              className="group flex h-12 shrink-0 items-center gap-2 rounded-full bg-primary p-1.5 text-xs font-semibold text-primary-foreground shadow-sm transition hover:bg-primary/90 min-[400px]:pl-4 sm:gap-2.5 sm:pl-5 sm:pr-2 sm:text-sm md:h-14 md:pl-6"
             >
-              <span>Book Now</span>
-              <ArrowUpRight className="h-4 w-4 text-primary" />
+              <span className="hidden whitespace-nowrap min-[400px]:inline">Book Now</span>
+              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-background md:h-9 md:w-9">
+                <ArrowUpRight className="h-4 w-4 text-primary transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+              </span>
             </a>
-          </motion.nav>
+
+            {/* Mobile nav dropdown */}
+            <AnimatePresence>
+              {menuOpen && (
+                <motion.div
+                  initial={{ opacity: 0, y: -8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -8 }}
+                  transition={{ duration: 0.2 }}
+                  className="absolute inset-x-0 top-full z-50 mt-2 rounded-2xl border border-foreground/10 bg-background/95 p-2 backdrop-blur-xl lg:hidden"
+                >
+                  {NAV.map((navItem) => (
+                    <button
+                      key={navItem.key}
+                      onClick={() => {
+                        setView(navItem.key)
+                        setMenuOpen(false)
+                        window.scrollTo({ top: 0 })
+                      }}
+                      className={`flex w-full items-center rounded-xl px-4 py-3 text-sm transition-colors ${
+                        view === navItem.key
+                          ? "bg-primary font-semibold text-primary-foreground"
+                          : "text-muted-foreground hover:bg-foreground/5 hover:text-foreground"
+                      }`}
+                    >
+                      {navItem.label}
+                    </button>
+                  ))}
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </motion.div>
 
           {/* Animated views */}
           <div className="mx-auto mt-12 flex w-full max-w-7xl flex-1 flex-col justify-center md:mt-16">
@@ -99,6 +226,20 @@ export default function Page() {
               {view === "contact" && <ContactView key="contact" />}
             </AnimatePresence>
           </div>
+        </div>
+
+        {/* Section dots — shows position, click to jump */}
+        <div className="absolute right-1.5 top-1/2 z-40 flex -translate-y-1/2 flex-col items-center gap-2.5 md:right-4">
+          {NAV.map((n) => (
+            <button
+              key={n.key}
+              onClick={() => setView(n.key)}
+              aria-label={`Go to ${n.label}`}
+              className={`h-2.5 w-2.5 rounded-full transition-all ${
+                view === n.key ? "scale-125 bg-primary" : "bg-foreground/25 hover:bg-foreground/50"
+              }`}
+            />
+          ))}
         </div>
       </section>
     </main>
@@ -150,16 +291,26 @@ function HomeView() {
         <motion.div variants={item} className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row md:justify-start">
           <a
             href="#"
-            className="inline-flex h-11 items-center gap-2 rounded-full bg-primary px-6 text-sm font-medium text-primary-foreground shadow-[0_8px_30px_-12px_rgba(254,174,6,0.6)] transition hover:bg-primary/90 md:h-12 md:px-7 md:text-base"
+            className="group inline-flex h-11 items-center gap-3 rounded-full bg-primary pl-6 pr-1.5 text-sm font-semibold text-primary-foreground shadow-[0_8px_30px_-12px_rgba(254,174,6,0.6)] transition hover:bg-primary/90 md:h-12 md:pl-7 md:text-base"
           >
             <span>Start Booking</span>
-            <ArrowUpRight className="h-4 w-4" />
+            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-background md:h-9 md:w-9">
+              <ArrowUpRight className="h-4 w-4 text-primary transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+            </span>
           </a>
           <a
-            href="#"
-            className="inline-flex h-11 items-center rounded-full bg-foreground/10 px-7 text-sm font-medium text-foreground backdrop-blur-sm transition hover:bg-foreground/20 md:h-12 md:text-base"
+            href={PLAY_STORE_URL}
+            className="inline-flex h-11 items-center gap-2.5 rounded-full border border-foreground/25 bg-foreground/10 px-5 backdrop-blur-sm transition hover:bg-foreground/20 md:h-12 md:px-6"
           >
-            Watch Demo
+            <svg viewBox="0 0 24 24" className="h-5 w-5 fill-foreground md:h-6 md:w-6" aria-hidden="true">
+              <path d="M3,20.5V3.5C3,2.91 3.34,2.39 3.84,2.15L13.69,12L3.84,21.85C3.34,21.6 3,21.09 3,20.5M16.81,15.12L6.05,21.34L14.54,12.85L16.81,15.12M20.16,10.81C20.5,11.08 20.75,11.5 20.75,12C20.75,12.5 20.53,12.9 20.18,13.18L17.89,14.5L15.39,12L17.89,9.5L20.16,10.81M6.05,2.66L16.81,8.88L14.54,11.15L6.05,2.66Z" />
+            </svg>
+            <span className="text-left leading-tight">
+              <span className="block text-[9px] font-medium uppercase tracking-widest text-muted-foreground">
+                Get it on
+              </span>
+              <span className="block text-sm font-semibold text-foreground">Google Play</span>
+            </span>
           </a>
         </motion.div>
 
@@ -167,8 +318,20 @@ function HomeView() {
         <motion.div variants={item} className="relative mt-12 flex flex-wrap items-end gap-4 md:mt-16">
           <div className="flex items-center gap-3 rounded-2xl bg-background/80 px-3 py-2 pr-5 text-foreground backdrop-blur-md">
             <div className="flex -space-x-3">
-              <div className="h-9 w-9 rounded-full bg-primary/40" />
-              <div className="h-9 w-9 rounded-full bg-foreground/80" />
+              <Image
+                src="/avatar-1.jpg"
+                alt="ParkVahan driver"
+                width={36}
+                height={36}
+                className="h-9 w-9 rounded-full border-2 border-background object-cover"
+              />
+              <Image
+                src="/avatar-2.jpg"
+                alt="ParkVahan driver"
+                width={36}
+                height={36}
+                className="h-9 w-9 rounded-full border-2 border-background object-cover"
+              />
             </div>
             <p className="text-left text-xs leading-tight md:text-sm">
               Already helping
@@ -193,63 +356,380 @@ function HomeView() {
         </motion.div>
       </div>
 
-      {/* Phone mockup — drop your screenshot at /public/app-screen-1.jpg */}
+      {/* Phone mockup — shows the first user screenshot from public/screens/ */}
       <motion.div variants={item} className="relative mx-auto hidden md:block">
         <div className="absolute -inset-8 rounded-[3rem] bg-primary/20 blur-3xl" />
-        <div className="relative h-[34rem] w-[17rem] overflow-hidden rounded-[2.75rem] bg-background p-2 shadow-[0_20px_60px_-15px_rgba(0,0,0,0.7)]">
-          {/* Notch */}
-          <div className="absolute left-1/2 top-2 z-20 h-5 w-20 -translate-x-1/2 rounded-b-2xl bg-foreground/80" />
-          {/* Screen — real screenshot */}
-          <div className="relative h-full w-full overflow-hidden rounded-[2.25rem] bg-background">
-            <Image
-              src="/app-screen-1.jpg"
-              alt="ParkVahan app home screen"
-              fill
-              className="object-cover"
-              sizes="272px"
-            />
-          </div>
+        <div className="relative h-[36rem] w-[17.5rem] rounded-[2.75rem] border border-primary/25 bg-black p-2 shadow-[0_20px_60px_-15px_rgba(0,0,0,0.7)] lg:h-[40rem] lg:w-[19.5rem]">
+          {/* Punch-hole camera */}
+          <span className="absolute left-1/2 top-4 z-20 h-2 w-2 -translate-x-1/2 rounded-full bg-white/30" />
+          {/* Side buttons */}
+          <span className="absolute -right-[3px] top-28 h-10 w-[3px] rounded-full bg-primary/40" />
+          <span className="absolute -right-[3px] top-44 h-16 w-[3px] rounded-full bg-white/20" />
+          <HeroScreen />
         </div>
       </motion.div>
     </motion.div>
   )
 }
 
+function HeroScreen() {
+  const [failed, setFailed] = useState(false)
+  return (
+    <div className="relative h-full w-full overflow-hidden rounded-[2.2rem] bg-muted">
+      {failed ? (
+        <div className="flex h-full flex-col items-center justify-center gap-4 px-6 text-center">
+          <Image
+            src="/logo.png"
+            alt="ParkVahan logo"
+            width={64}
+            height={64}
+            className="h-16 w-16 rounded-2xl object-cover opacity-90"
+          />
+          <p className="text-xs leading-relaxed text-muted-foreground">
+            Add screenshot at
+            <br />
+            <code className="text-foreground">public/screens/user-1.png</code>
+          </p>
+        </div>
+      ) : (
+        <Image
+          src="/screens/user-1.png"
+          alt="ParkVahan app home screen"
+          fill
+          priority
+          draggable={false}
+          className="object-cover"
+          sizes="312px"
+          onError={() => setFailed(true)}
+        />
+      )}
+    </div>
+  )
+}
+
 /* ------------------------------- FEATURES ------------------------------ */
+// Drop your app screenshots into public/screens/ with these exact names
+// (png or update the extensions below). Missing files show a placeholder.
+const PERSONAS = [
+  {
+    key: "user",
+    label: "User",
+    tagline: "Search nearby parking, reserve a slot, navigate to the gate, and pay — all in one app.",
+    screens: Array.from({ length: 6 }, (_, i) => `/screens/user-${i + 1}.png`),
+  },
+  {
+    key: "owner",
+    label: "Parking Owner",
+    tagline: "Capacity, pricing, live occupancy, revenue, and staff — managed from one dashboard.",
+    screens: Array.from({ length: 6 }, (_, i) => `/screens/owner-${i + 1}.png`),
+  },
+  {
+    key: "guard",
+    label: "Guard",
+    tagline: "Scan bookings, verify entry and exit, and handle walk-ins in real time.",
+    screens: Array.from({ length: 6 }, (_, i) => `/screens/guard-${i + 1}.png`),
+  },
+] as const
+
+type PersonaKey = (typeof PERSONAS)[number]["key"]
+
 function FeaturesView() {
-  const features = [
-    { icon: Zap, title: "Instant Booking", desc: "Reserve parking in under 10 seconds via app or web" },
-    { icon: MapPin, title: "Real-Time Availability", desc: "See live availability across 500+ parking spots" },
-    { icon: TrendingUp, title: "Smart Pricing", desc: "Dynamic pricing ensures best rates during low-demand hours" },
-    { icon: Lock, title: "Secure Payment", desc: "End-to-end encrypted transactions with multiple payment options" },
-  ]
+  const [persona, setPersona] = useState<PersonaKey>("user")
+  const active = PERSONAS.find((p) => p.key === persona)!
 
   return (
     <motion.div variants={stagger} initial="initial" animate="animate" exit="exit">
       <motion.div variants={item} className="text-center">
-        <h2 className="mx-auto max-w-3xl text-balance font-sans text-4xl font-medium tracking-tight text-foreground md:text-5xl lg:text-6xl">
-          Parking simplified.
+        <h2 className="mx-auto max-w-3xl text-balance font-sans text-4xl font-medium tracking-tight text-foreground md:text-5xl">
+          One app. Three sides of parking.
         </h2>
-        <p className="mx-auto mt-4 max-w-xl text-muted-foreground md:text-lg">
-          Everything you need for effortless parking in one platform.
-        </p>
       </motion.div>
-      <motion.div variants={stagger} className="mt-10 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-        {features.map((f) => (
+
+      {/* Persona tabs */}
+      <motion.div variants={item} className="mt-6 flex justify-center">
+        <div className="inline-flex rounded-full border border-primary/30 bg-background/70 p-1 backdrop-blur-md">
+          {PERSONAS.map((p) => {
+            const isActive = persona === p.key
+            return (
+              <button
+                key={p.key}
+                onClick={() => setPersona(p.key)}
+                className="relative rounded-full px-3 py-1.5 text-xs sm:px-4 sm:text-sm md:px-5"
+              >
+                {isActive && (
+                  <motion.span
+                    layoutId="persona-pill"
+                    className="absolute inset-0 rounded-full bg-primary"
+                    transition={{ type: "spring", stiffness: 400, damping: 32 }}
+                  />
+                )}
+                <span
+                  className={`relative z-10 transition-colors ${
+                    isActive ? "font-semibold text-primary-foreground" : "text-muted-foreground hover:text-foreground"
+                  }`}
+                >
+                  {p.label}
+                </span>
+              </button>
+            )
+          })}
+        </div>
+      </motion.div>
+
+      <motion.p variants={item} className="mx-auto mt-4 max-w-xl text-center text-sm text-muted-foreground md:text-base">
+        {active.tagline}
+      </motion.p>
+
+      {/* Phone carousel — swaps when the tab changes */}
+      <motion.div variants={item} className="mt-8">
+        <AnimatePresence mode="wait">
           <motion.div
-            key={f.title}
-            variants={item}
-            whileHover={{ y: -6 }}
-            transition={{ type: "spring", stiffness: 300, damping: 22 }}
-            className="group rounded-2xl bg-background/60 p-6 backdrop-blur-md transition-colors hover:bg-primary/5"
+            key={persona}
+            initial={{ opacity: 0, x: 48 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: -48 }}
+            transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
           >
-            <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary text-primary-foreground">
-              <f.icon className="h-5 w-5" />
+            <PhoneCarousel screens={active.screens} />
+          </motion.div>
+        </AnimatePresence>
+      </motion.div>
+    </motion.div>
+  )
+}
+
+function PhoneCarousel({ screens }: { screens: readonly string[] }) {
+  const wrapperRef = useRef<HTMLDivElement>(null)
+  const viewportRef = useRef<HTMLDivElement>(null)
+  const trackRef = useRef<HTMLDivElement>(null)
+  const [maxDrag, setMaxDrag] = useState(0)
+  const maxDragRef = useRef(0)
+  maxDragRef.current = maxDrag
+  const x = useMotionValue(0)
+
+  useEffect(() => {
+    const measure = () => {
+      const vp = viewportRef.current
+      const tr = trackRef.current
+      if (!vp || !tr) return
+      setMaxDrag(Math.max(0, tr.scrollWidth - vp.clientWidth))
+    }
+    measure()
+    window.addEventListener("resize", measure)
+    return () => window.removeEventListener("resize", measure)
+  }, [screens])
+
+  // Wheel over the phones scrolls the carousel horizontally instead of
+  // switching views (stopPropagation keeps it from the window handler).
+  useEffect(() => {
+    const el = wrapperRef.current
+    if (!el) return
+    const onWheel = (e: WheelEvent) => {
+      if (maxDragRef.current <= 0) return
+      e.preventDefault()
+      e.stopPropagation()
+      const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY
+      x.set(Math.max(-maxDragRef.current, Math.min(0, x.get() - delta)))
+    }
+    el.addEventListener("wheel", onWheel, { passive: false })
+    return () => el.removeEventListener("wheel", onWheel)
+  }, [x])
+
+  const slide = (dir: 1 | -1) => {
+    const target = Math.max(-maxDrag, Math.min(0, x.get() - dir * 256))
+    animate(x, target, { type: "spring", stiffness: 300, damping: 30 })
+  }
+
+  return (
+    <div ref={wrapperRef} className="relative px-8 sm:px-12 md:px-14">
+      <div
+        ref={viewportRef}
+        className="overflow-hidden py-2 [-webkit-mask-image:linear-gradient(to_right,transparent,black_4%,black_96%,transparent)] [mask-image:linear-gradient(to_right,transparent,black_4%,black_96%,transparent)]"
+      >
+        <motion.div
+          ref={trackRef}
+          drag="x"
+          dragConstraints={{ left: -maxDrag, right: 0 }}
+          dragElastic={0.08}
+          style={{ x }}
+          className="mx-auto flex w-max cursor-grab gap-5 active:cursor-grabbing md:gap-6"
+        >
+          {screens.map((src) => (
+            <AndroidFrame key={src} src={src} />
+          ))}
+        </motion.div>
+      </div>
+
+      {maxDrag > 0 && (
+        <>
+          <button
+            onClick={() => slide(-1)}
+            aria-label="Previous screenshots"
+            className="absolute left-0 top-1/2 z-10 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-foreground/15 bg-background/80 text-foreground backdrop-blur-md transition hover:border-primary hover:bg-primary hover:text-primary-foreground md:h-11 md:w-11"
+          >
+            <ChevronLeft className="h-5 w-5" />
+          </button>
+          <button
+            onClick={() => slide(1)}
+            aria-label="Next screenshots"
+            className="absolute right-0 top-1/2 z-10 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-foreground/15 bg-background/80 text-foreground backdrop-blur-md transition hover:border-primary hover:bg-primary hover:text-primary-foreground md:h-11 md:w-11"
+          >
+            <ChevronRight className="h-5 w-5" />
+          </button>
+        </>
+      )}
+    </div>
+  )
+}
+
+// Android-style frame: punch-hole camera, thin bezels, side power button.
+function AndroidFrame({ src }: { src: string }) {
+  const [failed, setFailed] = useState(false)
+
+  return (
+    <div className="relative h-[26rem] w-[12.5rem] shrink-0 select-none rounded-[2.1rem] border border-primary/25 bg-black p-1.5 shadow-[0_16px_40px_-16px_rgba(0,0,0,0.85)] md:h-[30rem] md:w-[14.5rem]">
+      {/* punch-hole camera */}
+      <span className="absolute left-1/2 top-3 z-20 h-1.5 w-1.5 -translate-x-1/2 rounded-full bg-white/30" />
+      {/* power + volume buttons */}
+      <span className="absolute -right-[3px] top-20 h-8 w-[3px] rounded-full bg-primary/40" />
+      <span className="absolute -right-[3px] top-32 h-12 w-[3px] rounded-full bg-white/20" />
+
+      <div className="relative h-full w-full overflow-hidden rounded-[1.6rem] bg-muted">
+        {failed ? (
+          <div className="flex h-full flex-col items-center justify-center gap-3 px-4 text-center">
+            <Image
+              src="/logo.png"
+              alt="ParkVahan logo"
+              width={48}
+              height={48}
+              className="h-12 w-12 rounded-xl object-cover opacity-90"
+            />
+            <p className="text-[11px] leading-relaxed text-muted-foreground">
+              Add screenshot at
+              <br />
+              <code className="text-foreground">public{src}</code>
+            </p>
+          </div>
+        ) : (
+          <Image
+            src={src}
+            alt="ParkVahan app screenshot"
+            fill
+            draggable={false}
+            className="pointer-events-none object-cover"
+            sizes="232px"
+            onError={() => setFailed(true)}
+          />
+        )}
+      </div>
+    </div>
+  )
+}
+
+/* ----------------------------- SOLUTIONS ---------------------------- */
+function SolutionsView() {
+  const audiences = [
+    {
+      icon: Car,
+      title: "For Drivers",
+      points: [
+        "Live availability on an interactive map",
+        "Reserve by the hour or half hour",
+        "Navigate to the gate & pay in-app",
+      ],
+    },
+    {
+      icon: Building2,
+      title: "For Parking Owners",
+      points: [
+        "Set capacity, pricing & operating hours",
+        "Real-time occupancy & revenue tracking",
+        "Staff management, analytics & reports",
+      ],
+    },
+    {
+      icon: ScanLine,
+      title: "For Guards",
+      points: [
+        "Scan & validate bookings in seconds",
+        "Verify vehicle entry and exit",
+        "Register walk-ins without breaking the count",
+      ],
+    },
+  ]
+
+  return (
+    <motion.div
+      variants={stagger}
+      initial="initial"
+      animate="animate"
+      exit="exit"
+      className="grid gap-10 lg:grid-cols-[1fr_1.15fr] lg:items-center lg:gap-14"
+    >
+      <div>
+        <motion.span variants={item} className="text-xs font-semibold uppercase tracking-[0.22em] text-primary">
+          The platform
+        </motion.span>
+        <motion.h2
+          variants={item}
+          className="mt-4 text-balance font-sans text-4xl font-medium leading-[1.08] tracking-tight text-foreground md:text-5xl"
+        >
+          One platform. Every side of parking.
+        </motion.h2>
+        <motion.p variants={item} className="mt-5 max-w-lg text-pretty leading-relaxed text-muted-foreground md:text-lg">
+          Drivers get convenience, owners get revenue, guards get control — and live data keeps all three
+          perfectly in sync.
+        </motion.p>
+
+        <motion.div variants={item} className="mt-8 grid grid-cols-3 gap-3">
+          {[
+            { k: "50K+", v: "Active drivers" },
+            { k: "500+", v: "Parking spots" },
+            { k: "12", v: "Cities" },
+          ].map((s) => (
+            <div key={s.k} className="rounded-2xl border border-foreground/10 bg-background/70 p-4 backdrop-blur-md">
+              <div className="font-sans text-2xl font-semibold text-foreground md:text-3xl">{s.k}</div>
+              <div className="mt-1 text-xs text-muted-foreground md:text-sm">{s.v}</div>
+            </div>
+          ))}
+        </motion.div>
+
+        <motion.div
+          variants={item}
+          className="mt-4 flex items-center gap-3 rounded-2xl border border-foreground/10 bg-background/70 px-4 py-3.5 backdrop-blur-md"
+        >
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary">
+            <ShieldCheck className="h-4.5 w-4.5 text-primary-foreground" />
+          </span>
+          <p className="text-sm leading-snug text-muted-foreground">
+            <span className="font-semibold text-foreground">Verified vehicles.</span> Every registration is
+            checked against official records — not taken on faith.
+          </p>
+        </motion.div>
+      </div>
+
+      <motion.div variants={stagger} className="grid gap-3">
+        {audiences.map((a) => (
+          <motion.div
+            key={a.title}
+            variants={item}
+            whileHover={{ y: -4 }}
+            transition={{ type: "spring", stiffness: 300, damping: 24 }}
+            className="group flex gap-4 rounded-2xl border border-foreground/10 bg-background/70 p-5 backdrop-blur-md transition-colors hover:border-primary/50"
+          >
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground">
+              <a.icon className="h-5 w-5" />
             </span>
-            <div className="mt-5 font-sans text-lg font-semibold text-foreground">{f.title}</div>
-            <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{f.desc}</p>
-            <div className="mt-5 inline-flex items-center gap-1.5 text-sm text-primary transition-transform group-hover:translate-x-0.5">
-              Learn more <ArrowUpRight className="h-4 w-4" />
+            <div>
+              <div className="font-sans text-lg font-semibold text-foreground">{a.title}</div>
+              <ul className="mt-2 space-y-1.5">
+                {a.points.map((p) => (
+                  <li key={p} className="flex items-start gap-2 text-sm leading-snug text-muted-foreground">
+                    <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary" strokeWidth={3} />
+                    {p}
+                  </li>
+                ))}
+              </ul>
             </div>
           </motion.div>
         ))}
@@ -258,172 +738,300 @@ function FeaturesView() {
   )
 }
 
-/* ----------------------------- SOLUTIONS ---------------------------- */
-function SolutionsView() {
-  return (
-    <motion.div variants={stagger} initial="initial" animate="animate" exit="exit" className="grid gap-10 md:grid-cols-2 md:items-center">
-      <div>
-        <motion.span
-          variants={item}
-          className="inline-flex items-center gap-2 rounded-full border border-primary/40 bg-background/80 px-3 py-1 text-xs text-foreground backdrop-blur-md"
-        >
-          <Zap className="h-3.5 w-3.5 text-primary" /> For Everyone
-        </motion.span>
-        <motion.h2
-          variants={item}
-          className="mt-5 text-balance font-sans text-4xl font-medium leading-[1.05] tracking-tight text-foreground md:text-5xl lg:text-6xl"
-        >
-          Works for drivers and operators.
-        </motion.h2>
-        <motion.p variants={item} className="mt-5 max-w-lg text-pretty text-muted-foreground md:text-lg">
-          ParkVahan powers both sides of parking. Drivers get convenience, operators get revenue. Everyone wins.
-        </motion.p>
-        <motion.div variants={item} className="mt-8 grid grid-cols-3 gap-4">
-          {[
-            { k: "50K+", v: "Active users" },
-            { k: "500+", v: "Parking spots" },
-            { k: "12", v: "Cities covered" },
-          ].map((s) => (
-            <div key={s.k} className="rounded-2xl border border-primary/30 bg-background/60 p-4 backdrop-blur-md">
-              <div className="font-sans text-2xl font-semibold text-primary md:text-3xl">{s.k}</div>
-              <div className="mt-1 text-xs text-muted-foreground md:text-sm">{s.v}</div>
-            </div>
-          ))}
-        </motion.div>
-      </div>
-      <motion.div variants={item} className="space-y-3">
-        {[
-          { t: "For Drivers", d: "Book parking on-demand, manage reservations, and never overpay." },
-          { t: "For Operators", d: "Maximize occupancy, increase revenue, reduce manual work." },
-          { t: "For Cities", d: "Real-time parking data to improve traffic flow and planning." },
-        ].map((c) => (
-          <div key={c.t} className="rounded-2xl border border-primary/30 bg-background/60 p-5 backdrop-blur-md">
-            <div className="font-sans text-lg font-semibold text-foreground">{c.t}</div>
-            <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{c.d}</p>
-          </div>
-        ))}
-      </motion.div>
-    </motion.div>
-  )
-}
-
 /* ----------------------------- COMMUNITY ----------------------------- */
 function CommunityView() {
-  const stories = [
-    { tag: "User Story", title: "How Maria saves 30 mins daily on parking", date: "May 15, 2026", read: "5 min read" },
-    { tag: "Business", title: "Parking operator doubles revenue with ParkVahan", date: "May 08, 2026", read: "7 min read" },
-    { tag: "Urban", title: "Smart parking reduces city traffic by 15%", date: "Apr 28, 2026", read: "6 min read" },
+  const testimonials = [
+    {
+      quote:
+        "I used to circle MG Road for twenty minutes before every meeting. Now I book a slot over breakfast and walk straight in.",
+      name: "Rohit S.",
+      role: "Daily commuter · Pune",
+      img: "/avatar-1.jpg",
+    },
+    {
+      quote:
+        "Occupancy went from a guess to a number on my phone. Weekend revenue is up, and I can finally see exactly why.",
+      name: "Kavita M.",
+      role: "Parking owner · 140-slot facility",
+      img: "/avatar-2.jpg",
+    },
+    {
+      quote:
+        "Scanning a booking is faster than writing a token ever was. Walk-ins don't mess up the count anymore either.",
+      name: "Suresh P.",
+      role: "Gate supervisor",
+      img: null,
+    },
   ]
+
   return (
     <motion.div variants={stagger} initial="initial" animate="animate" exit="exit">
-      <motion.div variants={item} className="flex flex-col items-start justify-between gap-4 md:flex-row md:items-end">
-        <div>
-          <h2 className="font-sans text-4xl font-medium tracking-tight text-foreground md:text-5xl">
-            Community Stories
-          </h2>
-          <p className="mt-3 max-w-lg text-muted-foreground">
-            Real stories from drivers, operators, and cities transforming their parking experience.
-          </p>
-        </div>
-        <a href="#" className="text-sm text-primary underline-offset-4 hover:underline">
-          View all stories →
-        </a>
+      <motion.div variants={item} className="text-center">
+        <span className="text-xs font-semibold uppercase tracking-[0.22em] text-primary">Community</span>
+        <h2 className="mx-auto mt-4 max-w-2xl text-balance font-sans text-4xl font-medium tracking-tight text-foreground md:text-5xl">
+          People who stopped circling the block.
+        </h2>
+        <p className="mx-auto mt-4 max-w-xl text-muted-foreground md:text-lg">
+          Drivers, owners, and guards — here&apos;s what changed for them.
+        </p>
       </motion.div>
-      <motion.div variants={stagger} className="mt-8 grid gap-4 md:grid-cols-3">
-        {stories.map((s) => (
-          <motion.article
-            key={s.title}
+
+      <motion.div variants={stagger} className="mt-10 grid gap-4 md:grid-cols-3">
+        {testimonials.map((t) => (
+          <motion.figure
+            key={t.name}
             variants={item}
-            whileHover={{ y: -6 }}
-            transition={{ type: "spring", stiffness: 280, damping: 22 }}
-            className="flex flex-col rounded-2xl border border-primary/30 bg-background/60 p-6 backdrop-blur-md"
+            whileHover={{ y: -4 }}
+            transition={{ type: "spring", stiffness: 280, damping: 24 }}
+            className="flex flex-col rounded-2xl border border-foreground/10 bg-background/70 p-6 backdrop-blur-md transition-colors hover:border-primary/50"
           >
-            <span className="self-start rounded-full bg-primary px-3 py-1 text-xs font-medium text-primary-foreground">
-              {s.tag}
-            </span>
-            <h3 className="mt-5 font-sans text-xl font-semibold leading-snug text-foreground">{s.title}</h3>
-            <div className="mt-auto flex items-center justify-between pt-6 text-xs text-muted-foreground">
-              <span>{s.date}</span>
-              <span>{s.read}</span>
-            </div>
-          </motion.article>
+            <span className="font-sans text-4xl leading-none text-primary">&ldquo;</span>
+            <blockquote className="mt-2 flex-1 text-sm leading-relaxed text-foreground md:text-[15px]">
+              {t.quote}
+            </blockquote>
+            <figcaption className="mt-6 flex items-center gap-3 border-t border-foreground/10 pt-4">
+              {t.img ? (
+                <Image
+                  src={t.img}
+                  alt={t.name}
+                  width={36}
+                  height={36}
+                  className="h-9 w-9 rounded-full border border-foreground/15 object-cover"
+                />
+              ) : (
+                <span className="flex h-9 w-9 items-center justify-center rounded-full bg-primary text-xs font-semibold text-primary-foreground">
+                  {t.name.charAt(0)}
+                </span>
+              )}
+              <div>
+                <div className="text-sm font-semibold text-foreground">{t.name}</div>
+                <div className="text-xs text-muted-foreground">{t.role}</div>
+              </div>
+            </figcaption>
+          </motion.figure>
         ))}
+      </motion.div>
+
+      <motion.div variants={item} className="mt-8 flex justify-center">
+        <a
+          href={PLAY_STORE_URL}
+          className="group inline-flex items-center gap-2 text-sm font-medium text-primary transition hover:text-primary/80"
+        >
+          Join them — get the app
+          <ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+        </a>
       </motion.div>
     </motion.div>
   )
 }
 
 /* ------------------------------ CONTACT ----------------------------- */
+const CONTACT_EMAIL = "support@parkvahan.com"
+// Optional: set NEXT_PUBLIC_WEB3FORMS_KEY (in .env.local or your host's env
+// settings) to deliver messages via web3forms.com without opening an email
+// app. The key is public-safe by design — it only lets people send TO you.
+// Without it, the form falls back to a pre-filled mailto: link.
+const WEB3FORMS_KEY = process.env.NEXT_PUBLIC_WEB3FORMS_KEY
+
+type FormStatus = "idle" | "sending" | "sent" | "mailto" | "error"
+
 function ContactView() {
+  const [form, setForm] = useState({ name: "", email: "", interest: "", message: "" })
+  const [status, setStatus] = useState<FormStatus>("idle")
+
+  const set = (key: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
+    setForm((f) => ({ ...f, [key]: e.target.value }))
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault()
+
+    if (WEB3FORMS_KEY) {
+      setStatus("sending")
+      try {
+        const res = await fetch("https://api.web3forms.com/submit", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Accept: "application/json" },
+          body: JSON.stringify({
+            access_key: WEB3FORMS_KEY,
+            subject: `ParkVahan enquiry — ${form.name}`,
+            name: form.name,
+            email: form.email,
+            interest: form.interest,
+            message: form.message,
+          }),
+        })
+        const data = await res.json()
+        if (data.success) {
+          setStatus("sent")
+          setForm({ name: "", email: "", interest: "", message: "" })
+        } else {
+          setStatus("error")
+        }
+      } catch {
+        setStatus("error")
+      }
+      return
+    }
+
+    const subject = encodeURIComponent(`ParkVahan enquiry — ${form.name}`)
+    const body = encodeURIComponent(
+      `Name: ${form.name}\nEmail: ${form.email}\nInterested in: ${form.interest}\n\n${form.message}`,
+    )
+    window.location.href = `mailto:${CONTACT_EMAIL}?subject=${subject}&body=${body}`
+    setStatus("mailto")
+  }
+
   return (
-    <motion.div variants={stagger} initial="initial" animate="animate" exit="exit" className="grid gap-8 md:grid-cols-2">
+    <motion.div
+      variants={stagger}
+      initial="initial"
+      animate="animate"
+      exit="exit"
+      className="grid gap-10 md:grid-cols-2 md:items-center md:gap-14"
+    >
       <div>
+        <motion.span variants={item} className="text-xs font-semibold uppercase tracking-[0.22em] text-primary">
+          Contact
+        </motion.span>
         <motion.h2
           variants={item}
-          className="font-sans text-4xl font-medium tracking-tight text-foreground md:text-5xl lg:text-6xl"
+          className="mt-4 text-balance font-sans text-4xl font-medium leading-[1.08] tracking-tight text-foreground md:text-5xl"
         >
-          Get in touch with us.
+          Talk to the team.
         </motion.h2>
-        <motion.p variants={item} className="mt-4 max-w-md text-muted-foreground md:text-lg">
-          Have questions? Our team is ready to help you find the perfect parking solution.
+        <motion.p variants={item} className="mt-4 max-w-md text-pretty leading-relaxed text-muted-foreground md:text-lg">
+          Booking questions, listing your facility, or a partnership — we read everything and reply fast.
         </motion.p>
+
         <motion.ul variants={stagger} className="mt-8 space-y-3">
           {[
-            { icon: MapPin, label: "San Francisco, California" },
-            { icon: Clock, label: "Mon-Fri, 9AM-6PM PST" },
-            { icon: Users, label: "support@parkvahan.com" },
+            { icon: Mail, label: "support@parkvahan.com", href: "mailto:support@parkvahan.com" },
+            { icon: Clock, label: "Mon–Sat, 9 AM – 7 PM", href: null },
+            { icon: MapPin, label: "Serving 12 cities across India", href: null },
           ].map((c) => (
-            <motion.li
-              key={c.label}
-              variants={item}
-              className="flex items-center gap-3 rounded-2xl border border-primary/30 bg-background/60 px-4 py-3 text-foreground backdrop-blur-md"
-            >
-              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-primary text-primary-foreground">
-                <c.icon className="h-4 w-4" />
-              </span>
-              <span className="text-sm md:text-base">{c.label}</span>
+            <motion.li key={c.label} variants={item}>
+              <a
+                href={c.href ?? undefined}
+                className={`flex items-center gap-3 rounded-2xl border border-foreground/10 bg-background/70 px-4 py-3 text-foreground backdrop-blur-md transition-colors ${
+                  c.href ? "hover:border-primary/50" : "cursor-default"
+                }`}
+              >
+                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary text-primary-foreground">
+                  <c.icon className="h-4 w-4" />
+                </span>
+                <span className="text-sm md:text-base">{c.label}</span>
+              </a>
             </motion.li>
           ))}
         </motion.ul>
+
+        <motion.a
+          variants={item}
+          href={PLAY_STORE_URL}
+          className="group mt-6 inline-flex items-center gap-2 text-sm font-medium text-primary transition hover:text-primary/80"
+        >
+          <Smartphone className="h-4 w-4" />
+          Prefer the app? Get it on Google Play
+          <ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+        </motion.a>
       </div>
+
       <motion.form
         variants={item}
-        onSubmit={(e) => e.preventDefault()}
-        className="space-y-3 rounded-2xl border border-primary/30 bg-background/60 p-6 backdrop-blur-md"
+        onSubmit={handleSubmit}
+        className="space-y-4 rounded-2xl border border-foreground/10 bg-background/70 p-6 backdrop-blur-md md:p-7"
       >
-        <div className="grid gap-3 sm:grid-cols-2">
-          <Field label="Name" placeholder="John Driver" />
-          <Field label="Email" type="email" placeholder="john@email.com" />
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Field label="Name" placeholder="Your name" required value={form.name} onChange={set("name")} />
+          <Field
+            label="Email"
+            type="email"
+            placeholder="you@email.com"
+            required
+            value={form.email}
+            onChange={set("email")}
+          />
         </div>
-        <Field label="Interest" placeholder="Booking / Operating / Partnership" />
+        <Field
+          label="I'm interested in"
+          placeholder="Booking / Listing a facility / Partnership"
+          value={form.interest}
+          onChange={set("interest")}
+        />
         <div>
-          <label className="mb-1.5 block text-xs font-medium text-muted-foreground">Tell us more</label>
+          <label className="mb-1.5 block text-xs font-medium text-muted-foreground">Message</label>
           <textarea
             rows={4}
+            required
+            value={form.message}
+            onChange={set("message")}
             placeholder="What would you like to know about ParkVahan?"
-            className="w-full resize-none rounded-xl border border-primary/30 bg-background px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground outline-none transition focus:border-primary"
+            className="w-full resize-none rounded-xl border border-foreground/15 bg-foreground/5 px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground outline-none transition focus:border-primary focus:bg-background"
           />
         </div>
         <button
           type="submit"
-          className="group inline-flex w-full items-center justify-center gap-2 rounded-full bg-primary py-3 text-sm font-medium text-primary-foreground transition hover:bg-primary/90 md:text-base"
+          disabled={status === "sending"}
+          className="group flex h-12 w-full items-center justify-center gap-3 rounded-full bg-primary pl-4 pr-2 text-sm font-semibold text-primary-foreground transition hover:bg-primary/90 disabled:opacity-70 md:text-base"
         >
-          Send message
-          <ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+          <span className="flex-1 text-center">{status === "sending" ? "Sending…" : "Send message"}</span>
+          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-background md:h-9 md:w-9">
+            <ArrowUpRight className="h-4 w-4 text-primary transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+          </span>
         </button>
+        {status === "sent" && (
+          <p className="text-center text-xs leading-relaxed text-primary">
+            Thanks — your message is on its way. We&apos;ll get back to you soon.
+          </p>
+        )}
+        {status === "mailto" && (
+          <p className="text-center text-xs leading-relaxed text-muted-foreground">
+            Your email app should have opened with the message ready to send. If it didn&apos;t, write to{" "}
+            <a href={`mailto:${CONTACT_EMAIL}`} className="text-primary hover:underline">
+              {CONTACT_EMAIL}
+            </a>
+            .
+          </p>
+        )}
+        {status === "error" && (
+          <p className="text-center text-xs leading-relaxed text-destructive">
+            Something went wrong sending your message. Please email{" "}
+            <a href={`mailto:${CONTACT_EMAIL}`} className="text-primary hover:underline">
+              {CONTACT_EMAIL}
+            </a>{" "}
+            directly.
+          </p>
+        )}
       </motion.form>
     </motion.div>
   )
 }
 
-function Field({ label, type = "text", placeholder }: { label: string; type?: string; placeholder?: string }) {
+function Field({
+  label,
+  type = "text",
+  placeholder,
+  value,
+  onChange,
+  required = false,
+}: {
+  label: string
+  type?: string
+  placeholder?: string
+  value: string
+  onChange: (e: React.ChangeEvent<HTMLInputElement>) => void
+  required?: boolean
+}) {
   return (
     <div>
       <label className="mb-1.5 block text-xs font-medium text-muted-foreground">{label}</label>
       <input
         type={type}
         placeholder={placeholder}
-        className="w-full rounded-xl border border-primary/30 bg-background px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground outline-none transition focus:border-primary"
+        value={value}
+        onChange={onChange}
+        required={required}
+        className="w-full rounded-xl border border-foreground/15 bg-foreground/5 px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground outline-none transition focus:border-primary focus:bg-background"
       />
     </div>
   )
