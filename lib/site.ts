@@ -16,8 +16,8 @@ export const WHATSAPP_URL = ""
 
 // TODO: replace with your real social profile URLs
 export const SOCIAL_URLS = {
-  x: "https://x.com/parkvahan",
-  linkedin: "https://www.linkedin.com/company/parkvahan",
+  x: "https://x.com/parkvahan_",
+  linkedin: "https://www.linkedin.com/company/parkvahanofficial",
   youtube: "https://www.youtube.com/@parkvahan",
   instagram: "https://www.instagram.com/parkvahan",
   facebook: "https://www.facebook.com/parkvahan",
