@@ -18,6 +18,7 @@ import {
   MapPin,
   Menu,
   MessageCircle,
+  Phone,
   ScanLine,
   ShieldCheck,
   Smartphone,
@@ -196,12 +197,12 @@ export default function Page() {
               </button>
             </nav>
 
-            {/* Book Now — outside the nav pill, same height, arrow in a black circle */}
+            {/* Book Now - outside the nav pill, same height, arrow in a black circle */}
             <a
               href="#"
               className="group flex h-12 shrink-0 items-center gap-2 rounded-full bg-primary p-1.5 text-xs font-semibold text-primary-foreground shadow-sm transition hover:bg-primary/90 min-[400px]:pl-4 sm:gap-2.5 sm:pl-5 sm:pr-2 sm:text-sm md:h-14 md:pl-6"
             >
-              <span className="hidden whitespace-nowrap min-[400px]:inline">Book Now</span>
+              <span className="hidden whitespace-nowrap min-[500px]:inline">Book Now</span>
               <span className="flex h-8 w-8 items-center justify-center rounded-full bg-background md:h-9 md:w-9">
                 <ArrowUpRight className="h-4 w-4 text-primary transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
               </span>
@@ -251,7 +252,7 @@ export default function Page() {
             </AnimatePresence>
           </div>
 
-          {/* Footer strip — visible on every view */}
+          {/* Footer strip - visible on every view */}
           <footer className="mx-auto mt-8 flex w-full max-w-7xl flex-col items-center justify-between gap-3 lg:flex-row">
             <p className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-center text-xs text-muted-foreground md:text-sm">
               <span>© {new Date().getFullYear()} ParkVahan</span>
@@ -296,7 +297,7 @@ export default function Page() {
           </footer>
         </div>
 
-        {/* Section dots — shows position, click to jump */}
+        {/* Section dots - shows position, click to jump */}
         <div className="absolute right-1.5 top-1/2 z-40 flex -translate-y-1/2 flex-col items-center gap-2.5 md:right-4">
           {NAV.map((n) => (
             <button
@@ -333,7 +334,9 @@ const item = {
 
 /* ------------------------------- HOME ------------------------------- */
 function HomeView() {
+  const [waitlistOpen, setWaitlistOpen] = useState(false)
   return (
+    <>
     <motion.div
       variants={stagger}
       initial="initial"
@@ -357,15 +360,15 @@ function HomeView() {
         </motion.p>
 
         <motion.div variants={item} className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row md:justify-start">
-          <a
-            href="#"
+          <button
+            onClick={() => setWaitlistOpen(true)}
             className="group inline-flex h-11 items-center gap-3 rounded-full bg-primary pl-6 pr-1.5 text-sm font-semibold text-primary-foreground shadow-[0_8px_30px_-12px_rgba(254,174,6,0.6)] transition hover:bg-primary/90 md:h-12 md:pl-7 md:text-base"
           >
-            <span>Start Booking</span>
+            <span>Join to Waitlist</span>
             <span className="flex h-8 w-8 items-center justify-center rounded-full bg-background md:h-9 md:w-9">
               <ArrowUpRight className="h-4 w-4 text-primary transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
             </span>
-          </a>
+          </button>
           <a
             href={PLAY_STORE_URL}
             className="inline-flex h-11 items-center gap-2.5 rounded-full border border-foreground/25 bg-foreground/10 px-5 backdrop-blur-sm transition hover:bg-foreground/20 md:h-12 md:px-6"
@@ -401,11 +404,17 @@ function HomeView() {
                 className="h-9 w-9 rounded-full border-2 border-background object-cover"
               />
             </div>
-            <p className="text-left text-xs leading-tight md:text-sm">
+            {/* <p className="text-left text-xs leading-tight md:text-sm">
               Already helping
               <br />
               50K+ drivers daily
-            </p>
+            </p> */}
+          <p className="text-left text-xs leading-tight md:text-sm">
+            Join 500+ users
+            <br />
+             on the waitlist
+          </p>
+
           </div>
 
           <ul className="flex flex-wrap items-center gap-3">
@@ -424,7 +433,7 @@ function HomeView() {
         </motion.div>
       </div>
 
-      {/* Phone mockup — shows the first user screenshot from public/screens/ */}
+      {/* Phone mockup - shows the first user screenshot from public/screens/ */}
       <motion.div variants={item} className="relative mx-auto hidden md:block">
         <div className="absolute -inset-8 rounded-[3rem] bg-primary/20 blur-3xl" />
         <div className="relative h-[36rem] w-[17.5rem] rounded-[2.75rem] border border-primary/25 bg-black p-2 shadow-[0_20px_60px_-15px_rgba(0,0,0,0.7)] lg:h-[40rem] lg:w-[19.5rem]">
@@ -437,6 +446,8 @@ function HomeView() {
         </div>
       </motion.div>
     </motion.div>
+    <WaitlistModal open={waitlistOpen} onClose={() => setWaitlistOpen(false)} />
+    </>
   )
 }
 
@@ -456,12 +467,12 @@ function HeroScreen() {
           <p className="text-xs leading-relaxed text-muted-foreground">
             Add screenshot at
             <br />
-            <code className="text-foreground">public/screens/user-1.png</code>
+            <code className="text-foreground">public/screens/home.png</code>
           </p>
         </div>
       ) : (
         <Image
-          src="/screens/user-1.png"
+          src="/screens/home.png"
           alt="ParkVahan app home screen"
           fill
           priority
@@ -475,6 +486,195 @@ function HeroScreen() {
   )
 }
 
+/* ------------------------------ WAITLIST ------------------------------- */
+function WaitlistModal({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const [email, setEmail] = useState("")
+  const [phone, setPhone] = useState("")
+  const [status, setStatus] = useState<"idle" | "sending" | "done" | "error">("idle")
+
+  // Close on Escape and lock background scroll while open.
+  useEffect(() => {
+    if (!open) return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose()
+    }
+    window.addEventListener("keydown", onKey)
+    const prevOverflow = document.body.style.overflow
+    document.body.style.overflow = "hidden"
+    return () => {
+      window.removeEventListener("keydown", onKey)
+      document.body.style.overflow = prevOverflow
+    }
+  }, [open, onClose])
+
+  // Reset a moment after closing so it reopens fresh.
+  useEffect(() => {
+    if (open) return
+    const t = setTimeout(() => {
+      setEmail("")
+      setPhone("")
+      setStatus("idle")
+    }, 250)
+    return () => clearTimeout(t)
+  }, [open])
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault()
+
+    if (WEB3FORMS_KEY) {
+      setStatus("sending")
+      try {
+        const res = await fetch("https://api.web3forms.com/submit", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Accept: "application/json" },
+          body: JSON.stringify({
+            access_key: WEB3FORMS_KEY,
+            subject: "ParkVahan waitlist signup",
+            from_name: "ParkVahan Waitlist",
+            email,
+            phone: phone || "—",
+          }),
+        })
+        const data = await res.json()
+        setStatus(data.success ? "done" : "error")
+      } catch {
+        setStatus("error")
+      }
+      return
+    }
+
+    // No delivery key configured — hand off to the visitor's email app.
+    const body = encodeURIComponent(`Please add me to the ParkVahan waitlist.\n\nEmail: ${email}\nPhone: ${phone || "—"}`)
+    window.location.href = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent("ParkVahan waitlist signup")}&body=${body}`
+    setStatus("done")
+  }
+
+  return (
+    <AnimatePresence>
+      {open && (
+        <motion.div
+          className="fixed inset-0 z-[100] flex items-center justify-center p-4"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.2 }}
+        >
+          {/* Backdrop */}
+          <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={onClose} />
+
+          <motion.div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Get early access to ParkVahan"
+            initial={{ opacity: 0, y: 24, scale: 0.96 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 16, scale: 0.98 }}
+            transition={{ type: "spring", stiffness: 300, damping: 28 }}
+            className="relative w-full max-w-md rounded-3xl border border-foreground/10 bg-background p-6 shadow-2xl md:p-8"
+          >
+            <button
+              onClick={onClose}
+              aria-label="Close"
+              className="absolute right-4 top-4 flex h-9 w-9 items-center justify-center rounded-full text-muted-foreground transition hover:bg-foreground/5 hover:text-foreground"
+            >
+              <X className="h-5 w-5" />
+            </button>
+
+            {status === "done" ? (
+              <div className="flex flex-col items-center py-6 text-center">
+                <span className="flex h-16 w-16 items-center justify-center rounded-full bg-primary/15 text-4xl">
+                  🎉
+                </span>
+                <h3 className="mt-5 font-sans text-2xl font-semibold tracking-tight text-foreground">
+                  You&apos;re on the list!
+                </h3>
+                <p className="mt-3 max-w-xs text-pretty text-sm leading-relaxed text-muted-foreground">
+                  Thanks for joining. We&apos;ll email you the moment ParkVahan is ready for early access.
+                </p>
+                <button
+                  onClick={onClose}
+                  className="mt-7 inline-flex h-11 items-center justify-center rounded-full bg-primary px-8 text-sm font-semibold text-primary-foreground transition hover:bg-primary/90"
+                >
+                  Done
+                </button>
+              </div>
+            ) : (
+              <>
+                <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary text-primary-foreground">
+                  <Image src="/logo.png" alt="" width={48} height={48} className="h-12 w-12 rounded-2xl object-cover" />
+                </span>
+                <h3 className="mt-5 font-sans text-2xl font-semibold tracking-tight text-foreground">
+                  Get Early Access to ParkVahan
+                </h3>
+                <p className="mt-2 text-pretty text-sm leading-relaxed text-muted-foreground">
+                  Join the waitlist and be first to find, reserve, and pay for parking when we launch.
+                </p>
+
+                <form onSubmit={handleSubmit} className="mt-6 space-y-4">
+                  <div>
+                    <label className="mb-1.5 block text-xs font-medium text-muted-foreground">
+                      Email <span className="text-primary">*</span>
+                    </label>
+                    <div className="relative">
+                      <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                      <input
+                        type="email"
+                        required
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                        placeholder="you@email.com"
+                        className="w-full rounded-xl border border-foreground/15 bg-foreground/5 py-3 pl-10 pr-4 text-sm text-foreground placeholder:text-muted-foreground outline-none transition focus:border-primary focus:bg-background"
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="mb-1.5 block text-xs font-medium text-muted-foreground">
+                      Mobile number <span className="text-muted-foreground/70">(optional)</span>
+                    </label>
+                    <div className="relative">
+                      <Phone className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                      <input
+                        type="tel"
+                        value={phone}
+                        onChange={(e) => setPhone(e.target.value)}
+                        placeholder="+91 98765 43210"
+                        className="w-full rounded-xl border border-foreground/15 bg-foreground/5 py-3 pl-10 pr-4 text-sm text-foreground placeholder:text-muted-foreground outline-none transition focus:border-primary focus:bg-background"
+                      />
+                    </div>
+                  </div>
+
+                  <button
+                    type="submit"
+                    disabled={status === "sending"}
+                    className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-primary text-sm font-semibold text-primary-foreground transition hover:bg-primary/90 disabled:opacity-70 md:text-base"
+                  >
+                    {status === "sending" ? "Joining…" : "Join the waitlist"}
+                    {status !== "sending" && <ArrowUpRight className="h-4 w-4" />}
+                  </button>
+
+                  {status === "error" && (
+                    <p className="text-center text-xs leading-relaxed text-destructive">
+                      Something went wrong. Please email{" "}
+                      <a href={`mailto:${CONTACT_EMAIL}`} className="text-primary hover:underline">
+                        {CONTACT_EMAIL}
+                      </a>{" "}
+                      to join.
+                    </p>
+                  )}
+                  <p className="text-center text-[11px] leading-relaxed text-muted-foreground">
+                    No spam. We&apos;ll only email you about early access.
+                  </p>
+                </form>
+              </>
+            )}
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  )
+}
+
 /* ------------------------------- FEATURES ------------------------------ */
 // Drop your app screenshots into public/screens/ with these exact names
 // (png or update the extensions below). Missing files show a placeholder.
@@ -482,13 +682,13 @@ const PERSONAS = [
   {
     key: "user",
     label: "User",
-    tagline: "Search nearby parking, reserve a slot, navigate to the gate, and pay — all in one app.",
+    tagline: "Search nearby parking, reserve a slot, navigate to the gate, and pay - all in one app.",
     screens: Array.from({ length: 6 }, (_, i) => `/screens/user-${i + 1}.png`),
   },
   {
     key: "owner",
     label: "Parking Owner",
-    tagline: "Capacity, pricing, live occupancy, revenue, and staff — managed from one dashboard.",
+    tagline: "Capacity, pricing, live occupancy, revenue, and staff - managed from one dashboard.",
     screens: Array.from({ length: 6 }, (_, i) => `/screens/owner-${i + 1}.png`),
   },
   {
@@ -548,7 +748,7 @@ function FeaturesView() {
         {active.tagline}
       </motion.p>
 
-      {/* Phone carousel — swaps when the tab changes */}
+      {/* Phone carousel - swaps when the tab changes */}
       <motion.div variants={item} className="mt-8">
         <AnimatePresence mode="wait">
           <motion.div
@@ -580,12 +780,25 @@ function PhoneCarousel({ screens }: { screens: readonly string[] }) {
       const vp = viewportRef.current
       const tr = trackRef.current
       if (!vp || !tr) return
-      setMaxDrag(Math.max(0, tr.scrollWidth - vp.clientWidth))
+      const next = Math.max(0, tr.scrollWidth - vp.clientWidth)
+      setMaxDrag(next)
+      // Start with the 3rd phone (or the middle one, if fewer) dead-center
+      // in the viewport, clamped so we never reveal empty space at an edge.
+      const targetIdx = Math.min(2, tr.children.length - 1)
+      const target = tr.children[targetIdx] as HTMLElement | undefined
+      if (target) {
+        const childCenter = target.offsetLeft + target.offsetWidth / 2
+        // Nudge the row slightly to the right of dead-center.
+        const offset = vp.clientWidth / 2 - childCenter + 72
+        x.set(Math.max(-next, Math.min(0, offset)))
+      } else {
+        x.set(-next / 2)
+      }
     }
     measure()
     window.addEventListener("resize", measure)
     return () => window.removeEventListener("resize", measure)
-  }, [screens])
+  }, [screens, x])
 
   // Wheel over the phones scrolls the carousel horizontally instead of
   // switching views (stopPropagation keeps it from the window handler).
@@ -673,9 +886,12 @@ function AndroidFrame({ src }: { src: string }) {
               className="h-12 w-12 rounded-xl object-cover opacity-90"
             />
             <p className="text-[11px] leading-relaxed text-muted-foreground">
-              Add screenshot at
+              {/* Add screenshot at */}
+              Comming Soon!
+
               <br />
-              <code className="text-foreground">public{src}</code>
+              Stay tuned for the app release.
+              {/* <code className="text-foreground">public{src}</code> */}
             </p>
           </div>
         ) : (
@@ -745,15 +961,18 @@ function SolutionsView() {
           One platform. Every side of parking.
         </motion.h2>
         <motion.p variants={item} className="mt-5 max-w-lg text-pretty leading-relaxed text-muted-foreground md:text-lg">
-          Drivers get convenience, owners get revenue, guards get control — and live data keeps all three
+          Drivers get convenience, owners get revenue, guards get control - and live data keeps all three
           perfectly in sync.
         </motion.p>
 
         <motion.div variants={item} className="mt-8 grid grid-cols-3 gap-3">
           {[
-            { k: "50K+", v: "Active drivers" },
-            { k: "500+", v: "Parking spots" },
-            { k: "12", v: "Cities" },
+            // { k: "50K+", v: "Active drivers" },
+            // { k: "500+", v: "Parking spots" },
+            // { k: "12", v: "Cities" },
+            { k: "Instant", v: "Bookings" },
+            { k: "Live", v: "Availability" },
+            { k: "Verified", v: "Parkings" },
           ].map((s) => (
             <div key={s.k} className="rounded-2xl border border-foreground/10 bg-background/70 p-4 backdrop-blur-md">
               <div className="font-sans text-2xl font-semibold text-foreground md:text-3xl">{s.k}</div>
@@ -771,7 +990,7 @@ function SolutionsView() {
           </span>
           <p className="text-sm leading-snug text-muted-foreground">
             <span className="font-semibold text-foreground">Verified vehicles.</span> Every registration is
-            checked against official records — not taken on faith.
+            checked against official records - not taken on faith.
           </p>
         </motion.div>
       </div>
@@ -814,14 +1033,14 @@ function CommunityView() {
         "I used to circle MG Road for twenty minutes before every meeting. Now I book a slot over breakfast and walk straight in.",
       name: "Rohit S.",
       role: "Daily commuter · Pune",
-      img: "/avatar-1.jpg",
+      img: "/avatar-2.jpg",
     },
     {
       quote:
-        "Occupancy went from a guess to a number on my phone. Weekend revenue is up, and I can finally see exactly why.",
+      "Occupancy went from a guess to a number on my phone. Weekend revenue is up, and I can finally see exactly why.",
       name: "Kavita M.",
       role: "Parking owner · 140-slot facility",
-      img: "/avatar-2.jpg",
+      img: "/avatar-1.jpg",
     },
     {
       quote:
@@ -840,7 +1059,7 @@ function CommunityView() {
           People who stopped circling the block.
         </h2>
         <p className="mx-auto mt-4 max-w-xl text-muted-foreground md:text-lg">
-          Drivers, owners, and guards — here&apos;s what changed for them.
+          Drivers, owners, and guards - here&apos;s what changed for them.
         </p>
       </motion.div>
 
@@ -885,7 +1104,7 @@ function CommunityView() {
           href={PLAY_STORE_URL}
           className="group inline-flex items-center gap-2 text-sm font-medium text-primary transition hover:text-primary/80"
         >
-          Join them — get the app
+          Join them - get the app
           <ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
         </a>
       </motion.div>
@@ -984,14 +1203,14 @@ function FaqView() {
 /* ------------------------------ CONTACT ----------------------------- */
 // Optional: set NEXT_PUBLIC_WEB3FORMS_KEY (in .env.local or your host's env
 // settings) to deliver messages via web3forms.com without opening an email
-// app. The key is public-safe by design — it only lets people send TO you.
+// app. The key is public-safe by design - it only lets people send TO you.
 // Without it, the form falls back to a pre-filled mailto: link.
 const WEB3FORMS_KEY = process.env.NEXT_PUBLIC_WEB3FORMS_KEY
 
 type FormStatus = "idle" | "sending" | "sent" | "mailto" | "error"
 
 function ContactView() {
-  const [form, setForm] = useState({ name: "", email: "", interest: "", message: "" })
+  const [form, setForm] = useState({ name: "", email: "", phone: "", interest: "", message: "" })
   const [status, setStatus] = useState<FormStatus>("idle")
 
   const set = (key: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
@@ -1008,9 +1227,10 @@ function ContactView() {
           headers: { "Content-Type": "application/json", Accept: "application/json" },
           body: JSON.stringify({
             access_key: WEB3FORMS_KEY,
-            subject: `ParkVahan enquiry — ${form.name}`,
+            subject: `ParkVahan enquiry - ${form.name}`,
             name: form.name,
             email: form.email,
+            phone: form.phone || "—",
             interest: form.interest,
             message: form.message,
           }),
@@ -1018,7 +1238,7 @@ function ContactView() {
         const data = await res.json()
         if (data.success) {
           setStatus("sent")
-          setForm({ name: "", email: "", interest: "", message: "" })
+          setForm({ name: "", email: "", phone: "", interest: "", message: "" })
         } else {
           setStatus("error")
         }
@@ -1028,9 +1248,9 @@ function ContactView() {
       return
     }
 
-    const subject = encodeURIComponent(`ParkVahan enquiry — ${form.name}`)
+    const subject = encodeURIComponent(`ParkVahan enquiry - ${form.name}`)
     const body = encodeURIComponent(
-      `Name: ${form.name}\nEmail: ${form.email}\nInterested in: ${form.interest}\n\n${form.message}`,
+      `Name: ${form.name}\nEmail: ${form.email}\nPhone: ${form.phone || "—"}\nInterested in: ${form.interest}\n\n${form.message}`,
     )
     window.location.href = `mailto:${CONTACT_EMAIL}?subject=${subject}&body=${body}`
     setStatus("mailto")
@@ -1055,15 +1275,17 @@ function ContactView() {
           Talk to the team.
         </motion.h2>
         <motion.p variants={item} className="mt-4 max-w-md text-pretty leading-relaxed text-muted-foreground md:text-lg">
-          Booking questions, listing your facility, or a partnership — we read everything and reply fast.
+          Booking questions, listing your facility, or a partnership - we read everything and reply fast.
         </motion.p>
 
         <motion.ul variants={stagger} className="mt-8 space-y-3">
           {[
             { icon: Mail, label: CONTACT_EMAIL, href: `mailto:${CONTACT_EMAIL}` },
             ...(WHATSAPP_URL ? [{ icon: MessageCircle, label: "Chat with us on WhatsApp", href: WHATSAPP_URL }] : []),
-            { icon: Clock, label: "Mon–Sat, 9 AM – 7 PM", href: null },
-            { icon: MapPin, label: "Serving 12 cities across India", href: null },
+            { icon: Clock, label: "Mon-Sat, 9 AM – 7 PM", href: null },
+            // { icon: MapPin, label: "Serving 12 cities across India", href: null },
+            { icon: MapPin, label: "Expanding across India", href: null },
+
           ].map((c) => (
             <motion.li key={c.label} variants={item}>
               <a
@@ -1108,12 +1330,21 @@ function ContactView() {
             onChange={set("email")}
           />
         </div>
-        <Field
-          label="I'm interested in"
-          placeholder="Booking / Listing a facility / Partnership"
-          value={form.interest}
-          onChange={set("interest")}
-        />
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Field
+            label="I'm interested in"
+            placeholder="Booking / Listing / Partnership"
+            value={form.interest}
+            onChange={set("interest")}
+          />
+          <Field
+            label="Phone"
+            type="tel"
+            placeholder="+91 98765 43210"
+            value={form.phone}
+            onChange={set("phone")}
+          />
+        </div>
         <div>
           <label className="mb-1.5 block text-xs font-medium text-muted-foreground">Message</label>
           <textarea
@@ -1137,7 +1368,7 @@ function ContactView() {
         </button>
         {status === "sent" && (
           <p className="text-center text-xs leading-relaxed text-primary">
-            Thanks — your message is on its way. We&apos;ll get back to you soon.
+            Thanks - your message is on its way. We&apos;ll get back to you soon.
           </p>
         )}
         {status === "mailto" && (
