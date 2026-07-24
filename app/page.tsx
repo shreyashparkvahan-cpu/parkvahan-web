@@ -66,9 +66,23 @@ export default function Page() {
   viewRef.current = view
   const lastSwitchRef = useRef(0)
 
-  // Scrolling (wheel / touch swipe) moves to the next or previous tab.
+  const handleNavClick = (key: View) => {
+    setView(key)
+    setMenuOpen(false)
+    if (typeof window !== "undefined" && window.innerWidth < 768) {
+      const el = document.getElementById(key)
+      if (el) {
+        el.scrollIntoView({ behavior: "smooth" })
+      }
+    } else {
+      window.scrollTo({ top: 0 })
+    }
+  }
+
+  // Scrolling (wheel / touch swipe) moves to the next or previous tab on desktop only.
   useEffect(() => {
     const go = (dir: 1 | -1) => {
+      if (window.innerWidth < 768) return
       const idx = NAV.findIndex((n) => n.key === viewRef.current)
       const next = idx + dir
       if (next < 0 || next >= NAV.length) return
@@ -77,8 +91,7 @@ export default function Page() {
       window.scrollTo({ top: 0 })
     }
 
-    // Only hijack when the page itself has nowhere left to scroll,
-    // so tall views on small screens still scroll normally first.
+    // Only hijack when the page itself has nowhere left to scroll on desktop.
     const edgeState = () => {
       const el = document.scrollingElement
       if (!el) return { atTop: true, atBottom: true }
@@ -89,6 +102,7 @@ export default function Page() {
     }
 
     const onWheel = (e: WheelEvent) => {
+      if (window.innerWidth < 768) return
       if (Date.now() - lastSwitchRef.current < 1200) return
       if (Math.abs(e.deltaY) < 24) return
       const { atTop, atBottom } = edgeState()
@@ -98,9 +112,11 @@ export default function Page() {
 
     let touchStartY = 0
     const onTouchStart = (e: TouchEvent) => {
+      if (window.innerWidth < 768) return
       touchStartY = e.touches[0].clientY
     }
     const onTouchEnd = (e: TouchEvent) => {
+      if (window.innerWidth < 768) return
       if (Date.now() - lastSwitchRef.current < 1200) return
       const dy = touchStartY - e.changedTouches[0].clientY
       if (Math.abs(dy) < 70) return
@@ -120,8 +136,8 @@ export default function Page() {
   }, [])
 
   return (
-    <main className="min-h-screen bg-foreground p-3 md:p-5">
-      <section className="relative flex min-h-[calc(100vh-1.5rem)] flex-col overflow-hidden rounded-[28px] bg-background md:min-h-[calc(100vh-2.5rem)]">
+    <main className="min-h-screen w-full max-w-full overflow-x-hidden bg-foreground p-0 md:p-5">
+      <section className="relative flex min-h-screen w-full max-w-full flex-col overflow-x-hidden rounded-none bg-background md:min-h-[calc(100vh-2.5rem)] md:rounded-[28px]">
         {/* Background image */}
         <div className="absolute inset-0">
           <Image
@@ -140,16 +156,16 @@ export default function Page() {
         <div className="pointer-events-none absolute bottom-0 right-0 h-[30rem] w-[30rem] rounded-full bg-primary/10 blur-[120px]" />
 
         {/* Content */}
-        <div className="relative flex flex-1 flex-col px-4 pt-5 pb-6 md:px-8 md:pt-6 md:pb-10">
-          {/* Nav */}
+        <div className="relative flex flex-1 flex-col px-4 pt-4 pb-6 md:px-8 md:pt-6 md:pb-10">
+          {/* Nav Header */}
           <motion.div
             initial={{ opacity: 0, y: -16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] as const }}
-            className="relative mx-auto flex w-full max-w-[78rem] items-center gap-2 sm:gap-3"
+            className="sticky top-0 z-50 mx-auto flex w-full max-w-[78rem] items-center gap-2 pt-2 pb-2 backdrop-blur-md sm:gap-3 md:relative md:pt-0 md:pb-0"
           >
-            <nav className="flex h-12 min-w-0 flex-1 items-center justify-between gap-3 rounded-full border border-foreground/10 bg-background/70 px-4 backdrop-blur-md sm:px-5 md:h-14 md:px-6">
-              <button onClick={() => setView("home")} className="flex shrink-0 items-center gap-2.5">
+            <nav className="flex h-12 min-w-0 flex-1 items-center justify-between gap-3 rounded-full border border-foreground/10 bg-background/80 px-4 backdrop-blur-md sm:px-5 md:h-14 md:px-6">
+              <button onClick={() => handleNavClick("home")} className="flex shrink-0 items-center gap-2.5">
                 <Image
                   src="/logo.png"
                   alt="ParkVahan logo"
@@ -168,7 +184,7 @@ export default function Page() {
                   return (
                     <li key={item.key} className="relative">
                       <button
-                        onClick={() => setView(item.key)}
+                        onClick={() => handleNavClick(item.key)}
                         className={`relative rounded-full px-4 py-1.5 text-sm transition-colors ${
                           active
                             ? "font-semibold text-primary-foreground"
@@ -201,7 +217,11 @@ export default function Page() {
 
             {/* Book Now - outside the nav pill, same height, arrow in a black circle */}
             <a
-              href="#"
+              href="#home"
+              onClick={(e) => {
+                e.preventDefault()
+                handleNavClick("home")
+              }}
               className="group flex h-12 shrink-0 items-center gap-2 rounded-full bg-primary p-1.5 text-xs font-semibold text-primary-foreground shadow-sm transition hover:bg-primary/90 min-[400px]:pl-4 sm:gap-2.5 sm:pl-5 sm:pr-2 sm:text-sm md:h-14 md:pl-6"
             >
               <span className="hidden whitespace-nowrap min-[500px]:inline">Book Now</span>
@@ -223,11 +243,7 @@ export default function Page() {
                   {NAV.map((navItem) => (
                     <button
                       key={navItem.key}
-                      onClick={() => {
-                        setView(navItem.key)
-                        setMenuOpen(false)
-                        window.scrollTo({ top: 0 })
-                      }}
+                      onClick={() => handleNavClick(navItem.key)}
                       className={`flex w-full items-center rounded-xl px-4 py-3 text-sm transition-colors ${
                         view === navItem.key
                           ? "bg-primary font-semibold text-primary-foreground"
@@ -242,8 +258,8 @@ export default function Page() {
             </AnimatePresence>
           </motion.div>
 
-          {/* Animated views */}
-          <div className="mx-auto mt-12 flex w-full max-w-7xl flex-1 flex-col justify-center md:mt-16">
+          {/* Views layout: Tabbed on desktop, Continuous vertical scroll on mobile */}
+          <div className="mx-auto mt-12 hidden w-full max-w-7xl flex-1 flex-col justify-center md:flex md:mt-16">
             <AnimatePresence mode="wait">
               {view === "home" && <HomeView key="home" />}
               {view === "features" && <FeaturesView key="features" />}
@@ -252,6 +268,27 @@ export default function Page() {
               {view === "faq" && <FaqView key="faq" />}
               {view === "contact" && <ContactView key="contact" />}
             </AnimatePresence>
+          </div>
+
+          <div className="mx-auto mt-6 flex w-full max-w-7xl flex-col gap-16 pb-12 md:hidden">
+            <section id="home" className="scroll-mt-24">
+              <HomeView />
+            </section>
+            <section id="features" className="scroll-mt-24">
+              <FeaturesView />
+            </section>
+            <section id="solutions" className="scroll-mt-24">
+              <SolutionsView />
+            </section>
+            <section id="community" className="scroll-mt-24">
+              <CommunityView />
+            </section>
+            <section id="faq" className="scroll-mt-24">
+              <FaqView />
+            </section>
+            <section id="contact" className="scroll-mt-24">
+              <ContactView />
+            </section>
           </div>
 
           {/* Footer strip - visible on every view */}
@@ -299,12 +336,12 @@ export default function Page() {
           </footer>
         </div>
 
-        {/* Section dots - shows position, click to jump */}
-        <div className="absolute right-1.5 top-1/2 z-40 flex -translate-y-1/2 flex-col items-center gap-2.5 md:right-4">
+        {/* Section dots - shows position, click to jump (Desktop only) */}
+        <div className="absolute right-1.5 top-1/2 z-40 hidden -translate-y-1/2 flex-col items-center gap-2.5 md:right-4 md:flex">
           {NAV.map((n) => (
             <button
               key={n.key}
-              onClick={() => setView(n.key)}
+              onClick={() => handleNavClick(n.key)}
               aria-label={`Go to ${n.label}`}
               className={`h-2.5 w-2.5 rounded-full transition-all ${
                 view === n.key ? "scale-125 bg-primary" : "bg-foreground/25 hover:bg-foreground/50"
@@ -388,9 +425,9 @@ function HomeView() {
         </motion.div>
 
         {/* Bottom row */}
-        <motion.div variants={item} className="relative mt-12 flex flex-wrap items-end gap-4 md:mt-16">
-          <div className="flex items-center gap-3 rounded-2xl bg-background/80 px-3 py-2 pr-5 text-foreground backdrop-blur-md">
-            <div className="flex -space-x-3">
+        <motion.div variants={item} className="relative mt-10 flex flex-col items-center justify-center gap-4 text-center sm:flex-row md:mt-16 md:items-end md:justify-start md:text-left">
+          <div className="flex items-center justify-center gap-3 rounded-2xl bg-background/80 px-4 py-2 text-foreground backdrop-blur-md">
+            <div className="flex -space-x-3 shrink-0">
               <Image
                 src="/avatar-1.jpg"
                 alt="ParkVahan driver"
@@ -406,20 +443,14 @@ function HomeView() {
                 className="h-9 w-9 rounded-full border-2 border-background object-cover"
               />
             </div>
-            {/* <p className="text-left text-xs leading-tight md:text-sm">
-              Already helping
+            <p className="text-center text-xs leading-tight sm:text-left md:text-sm">
+              Join 500+ users
               <br />
-              50K+ drivers daily
-            </p> */}
-          <p className="text-left text-xs leading-tight md:text-sm">
-            Join 500+ users
-            <br />
-             on the waitlist
-          </p>
-
+              on the waitlist
+            </p>
           </div>
 
-          <ul className="flex flex-wrap items-center gap-3">
+          <ul className="flex flex-row items-center justify-center gap-3">
             {["Fast", "Reliable"].map((label) => (
               <li
                 key={label}
@@ -967,18 +998,15 @@ function SolutionsView() {
           perfectly in sync.
         </motion.p>
 
-        <motion.div variants={item} className="mt-8 grid grid-cols-3 gap-3">
+        <motion.div variants={item} className="mt-8 grid grid-cols-3 gap-2 sm:gap-3">
           {[
-            // { k: "50K+", v: "Active drivers" },
-            // { k: "500+", v: "Parking spots" },
-            // { k: "12", v: "Cities" },
             { k: "Instant", v: "Bookings" },
             { k: "Live", v: "Availability" },
             { k: "Verified", v: "Parkings" },
           ].map((s) => (
-            <div key={s.k} className="rounded-2xl border border-foreground/10 bg-background/70 p-4 backdrop-blur-md">
-              <div className="font-sans text-2xl font-semibold text-foreground md:text-3xl">{s.k}</div>
-              <div className="mt-1 text-xs text-muted-foreground md:text-sm">{s.v}</div>
+            <div key={s.k} className="min-w-0 rounded-2xl border border-foreground/10 bg-background/70 p-2.5 text-center sm:p-4 sm:text-left backdrop-blur-md">
+              <div className="font-sans text-sm font-semibold tracking-tight text-foreground sm:text-2xl md:text-3xl">{s.k}</div>
+              <div className="mt-0.5 text-[10px] text-muted-foreground sm:text-xs md:text-sm">{s.v}</div>
             </div>
           ))}
         </motion.div>
