@@ -32,6 +32,8 @@ import { AMBUGRID_URL, CONTACT_EMAIL, PLAY_STORE_URL, SOCIAL_URLS, WHATSAPP_URL 
 
 type View = "home" | "features" | "solutions" | "community" | "faq" | "contact"
 
+const WEB3FORMS_KEY = process.env.NEXT_PUBLIC_WEB3FORMS_KEY
+
 function XLogo() {
   return (
     <svg viewBox="0 0 24 24" className="h-3.5 w-3.5 fill-current" aria-hidden="true">
@@ -1205,7 +1207,6 @@ function FaqView() {
 // settings) to deliver messages via web3forms.com without opening an email
 // app. The key is public-safe by design - it only lets people send TO you.
 // Without it, the form falls back to a pre-filled mailto: link.
-const WEB3FORMS_KEY = process.env.NEXT_PUBLIC_WEB3FORMS_KEY
 
 type FormStatus = "idle" | "sending" | "sent" | "mailto" | "error"
 

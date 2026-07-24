@@ -1,0 +1,5 @@
+name: parkvahan-http-redirect
+kind: compute#urlMap
+defaultUrlRedirect:
+  httpsRedirect: true
+  redirectResponseCode: MOVED_PERMANENTLY_DEFAULT
