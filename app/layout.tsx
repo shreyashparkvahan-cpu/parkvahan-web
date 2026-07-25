@@ -30,6 +30,9 @@ export const metadata: Metadata = {
     'parking owner dashboard',
     'ParkVahan',
     'AmbuGrid System',
+    'smart parking',
+    'park and ride',
+    'car park',
   ],
   authors: [{ name: COMPANY_NAME, url: AMBUGRID_URL }],
   creator: COMPANY_NAME,
@@ -62,11 +65,19 @@ export const metadata: Metadata = {
   },
   icons: {
     icon: [
-      { url: '/favicon-32.png', sizes: '32x32', type: 'image/png' },
       { url: '/icon-192.png', sizes: '192x192', type: 'image/png' },
+      { url: '/favicon-32.png', sizes: '32x32', type: 'image/png' },
     ],
-    apple: '/apple-icon-180.png',
+    apple: [
+      { url: '/apple-icon-180.png', sizes: '180x180', type: 'image/png' },
+    ],
   },
+  verification: {
+    google: 'YOUR_GOOGLE_VERIFICATION_TOKEN_HERE',
+    other: {
+      'msvalidate.01': 'YOUR_BING_VERIFICATION_TOKEN_HERE',
+    }
+  }
 }
 
 export const viewport: Viewport = {
