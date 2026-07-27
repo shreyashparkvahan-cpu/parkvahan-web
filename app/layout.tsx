@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next'
 import { Poppins } from 'next/font/google'
+import Script from 'next/script'
 import { Analytics } from '@vercel/analytics/next'
 import './globals.css'
 import { AMBUGRID_URL, COMPANY_NAME, CONTACT_EMAIL, PLAY_STORE_URL, SITE_NAME, SITE_URL, SOCIAL_URLS } from '@/lib/site'
@@ -130,6 +131,19 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${poppins.variable} bg-background`}>
       <head>
+        <Script
+          src="https://www.googletagmanager.com/gtag/js?id=G-NWSZNNXFL7"
+          strategy="afterInteractive"
+        />
+        <Script id="google-analytics" strategy="afterInteractive">
+          {`
+            window.dataLayer = window.dataLayer || [];
+            function gtag(){dataLayer.push(arguments);}
+            gtag('js', new Date());
+
+            gtag('config', 'G-NWSZNNXFL7');
+          `}
+        </Script>
         <script type="application/ld+json" suppressHydrationWarning>
           {JSON.stringify(jsonLd)}
         </script>
