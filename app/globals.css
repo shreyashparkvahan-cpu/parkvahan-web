@@ -123,3 +123,36 @@
     @apply bg-background text-foreground;
   }
 }
+
+/* CSS-only entrance animation used for content that must stay crawlable.
+   framer-motion serialises its initial state as inline `opacity:0`, so any
+   text wrapped in a motion element is invisible in the raw HTML until the
+   client bundle hydrates. This keeps the same feel with no JS dependency. */
+@keyframes pv-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.pv-reveal {
+  animation: pv-reveal 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.pv-reveal-1 {
+  animation-delay: 0.08s;
+}
+
+.pv-reveal-2 {
+  animation-delay: 0.16s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pv-reveal {
+    animation: none;
+  }
+}

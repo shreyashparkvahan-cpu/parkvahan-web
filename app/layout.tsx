@@ -3,14 +3,14 @@ import { Poppins } from 'next/font/google'
 import Script from 'next/script'
 import { Analytics } from '@vercel/analytics/next'
 import './globals.css'
-import { AMBUGRID_URL, COMPANY_NAME, CONTACT_EMAIL, PLAY_STORE_URL, SITE_NAME, SITE_URL, SOCIAL_URLS } from '@/lib/site'
-import { FAQ_GROUPS } from '@/lib/faq-content'
+import { AMBUGRID_URL, BING_SITE_VERIFICATION, COMPANY_NAME, GOOGLE_SITE_VERIFICATION, SITE_NAME, SITE_URL } from '@/lib/site'
+import { appSchema, organizationSchema, websiteSchema } from '@/lib/seo'
 
 const poppins = Poppins({ subsets: ["latin"], weight: ["300", "400", "500", "600", "700"], variable: '--font-poppins', display: 'swap' });
 
-const TITLE = 'ParkVahan – Smart Parking App: Find, Reserve & Pay for Parking'
+const TITLE = 'ParkVahan – Smart Parking App to Find, Reserve & Pay for Parking'
 const DESCRIPTION =
-  'Find nearby parking on a live map, reserve a slot, pay securely, and enter with a QR code. ParkVahan is the smart parking Android app for drivers, parking owners, and guards across India.'
+  'ParkVahan (also written Park Vahan) is a smart parking app for India. Find nearby parking on a live map, reserve a slot, pay securely, and enter with a QR code — built for drivers, parking owners, and guards.'
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -21,6 +21,11 @@ export const metadata: Metadata = {
   },
   description: DESCRIPTION,
   keywords: [
+    'ParkVahan',
+    'Park Vahan',
+    'ParkVahan app',
+    'Park Vahan app',
+    'ParkVahan parking',
     'smart parking app',
     'parking booking app India',
     'find parking near me',
@@ -29,20 +34,16 @@ export const metadata: Metadata = {
     'parking management system',
     'QR code parking',
     'parking owner dashboard',
-    'ParkVahan',
     'AmbuGrid System',
-    'smart parking',
-    'park and ride',
-    'car park',
   ],
   authors: [{ name: COMPANY_NAME, url: AMBUGRID_URL }],
   creator: COMPANY_NAME,
   publisher: COMPANY_NAME,
   category: 'travel',
-  alternates: { canonical: '/' },
+  // No canonical default here — every route declares its own. A layout-level
+  // canonical of '/' silently points sub-pages at the homepage.
   openGraph: {
     type: 'website',
-    url: SITE_URL,
     siteName: SITE_NAME,
     locale: 'en_IN',
     title: TITLE,
@@ -73,12 +74,16 @@ export const metadata: Metadata = {
       { url: '/apple-icon-180.png', sizes: '180x180', type: 'image/png' },
     ],
   },
-  verification: {
-    google: 'YOUR_GOOGLE_VERIFICATION_TOKEN_HERE',
-    other: {
-      'msvalidate.01': 'YOUR_BING_VERIFICATION_TOKEN_HERE',
-    }
-  }
+  // Emitted only when the token is actually configured in the environment.
+  // A placeholder value here publishes a bogus verification tag to every page.
+  ...(GOOGLE_SITE_VERIFICATION || BING_SITE_VERIFICATION
+    ? {
+        verification: {
+          ...(GOOGLE_SITE_VERIFICATION ? { google: GOOGLE_SITE_VERIFICATION } : {}),
+          ...(BING_SITE_VERIFICATION ? { other: { 'msvalidate.01': BING_SITE_VERIFICATION } } : {}),
+        },
+      }
+    : {}),
 }
 
 export const viewport: Viewport = {
@@ -87,41 +92,11 @@ export const viewport: Viewport = {
   themeColor: '#000000',
 }
 
-const jsonLd = [
-  {
-    '@context': 'https://schema.org',
-    '@type': 'Organization',
-    name: SITE_NAME,
-    url: SITE_URL,
-    logo: `${SITE_URL}/icon-192.png`,
-    description: 'Smart parking platform for drivers, parking owners, and guards.',
-    email: CONTACT_EMAIL,
-    areaServed: 'IN',
-    parentOrganization: { '@type': 'Organization', name: COMPANY_NAME, url: AMBUGRID_URL },
-    sameAs: Object.values(SOCIAL_URLS),
-    contactPoint: { '@type': 'ContactPoint', email: CONTACT_EMAIL, contactType: 'customer support' },
-  },
-  {
-    '@context': 'https://schema.org',
-    '@type': 'MobileApplication',
-    name: SITE_NAME,
-    operatingSystem: 'Android',
-    applicationCategory: 'TravelApplication',
-    installUrl: PLAY_STORE_URL,
-    description: DESCRIPTION,
-    offers: { '@type': 'Offer', price: '0', priceCurrency: 'INR' },
-    publisher: { '@type': 'Organization', name: COMPANY_NAME, url: AMBUGRID_URL },
-  },
-  {
-    '@context': 'https://schema.org',
-    '@type': 'FAQPage',
-    mainEntity: FAQ_GROUPS.flatMap((group) => group.items).map((item) => ({
-      '@type': 'Question',
-      name: item.q,
-      acceptedAnswer: { '@type': 'Answer', text: item.a },
-    })),
-  },
-]
+// Site-wide entity graph. FAQPage schema deliberately lives on the pages that
+// actually show the questions (home + /faq) rather than here — emitting it from
+// the root layout put FAQ markup on /privacy and /terms, which have no FAQ
+// content and is a structured-data policy violation.
+const jsonLd = [organizationSchema, websiteSchema, appSchema]
 
 export default function RootLayout({
   children,
@@ -129,7 +104,7 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="en" className={`${poppins.variable} bg-background`}>
+    <html lang="en-IN" className={`${poppins.variable} bg-background`}>
       <head>
         <Script
           src="https://www.googletagmanager.com/gtag/js?id=G-NWSZNNXFL7"
@@ -144,9 +119,11 @@ export default function RootLayout({
             gtag('config', 'G-NWSZNNXFL7');
           `}
         </Script>
-        <script type="application/ld+json" suppressHydrationWarning>
-          {JSON.stringify(jsonLd)}
-        </script>
+        <script
+          type="application/ld+json"
+          suppressHydrationWarning
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        />
       </head>
       <body className="font-sans antialiased bg-background text-foreground">
         {children}

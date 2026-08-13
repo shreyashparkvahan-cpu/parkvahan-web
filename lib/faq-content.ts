@@ -11,7 +11,7 @@ export const FAQ_GROUPS: FaqGroup[] = [
     items: [
       {
         q: "What is ParkVahan?",
-        a: "ParkVahan is a smart parking management platform that helps customers find available parking spaces, book parking, make digital payments, and enter or exit using QR code verification.",
+        a: "ParkVahan (also written as Park Vahan) is a smart parking management platform that helps customers find available parking spaces, book parking, make digital payments, and enter or exit using QR code verification. ParkVahan is a product of AmbuGrid System and is not affiliated with Parivahan, the Government of India transport portal.",
       },
       {
         q: "Is my parking space guaranteed after booking?",

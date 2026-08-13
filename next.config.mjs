@@ -12,6 +12,28 @@ const nextConfig = {
   },
   async redirects() {
     return [
+      // Legacy path from an earlier build of the site. Google Search Console
+      // reports it as a "Not found (404)" crawl error, and it may still be
+      // linked externally — a 301 to the homepage clears the error and passes
+      // any accumulated signal along instead of dropping it.
+      {
+        source: '/lander',
+        destination: '/',
+        permanent: true,
+      },
+      {
+        source: '/lander/:path*',
+        destination: '/',
+        permanent: true,
+      },
+      // www.parkvahan.com currently serves a full 200 response, so the site is
+      // reachable at two hostnames. Collapse it onto the canonical apex domain.
+      {
+        source: '/:path*',
+        has: [{ type: 'host', value: 'www.parkvahan.com' }],
+        destination: 'https://parkvahan.com/:path*',
+        permanent: true,
+      },
       {
         source: '/:path*',
         has: [{ type: 'host', value: 'parkvahan.in' }],
