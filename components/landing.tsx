@@ -27,6 +27,7 @@ import {
 } from "lucide-react"
 import Image from "next/image"
 import Link from "next/link"
+import { DeveloperCreditBottom } from "@/components/developer-credit"
 import { FAQ_GROUPS } from "@/lib/faq-content"
 import { AMBUGRID_URL, CONTACT_EMAIL, PLAY_STORE_URL, SOCIAL_URLS, WHATSAPP_URL } from "@/lib/site"
 
@@ -156,7 +157,7 @@ export default function Landing() {
         <div className="pointer-events-none absolute bottom-0 right-0 h-[30rem] w-[30rem] rounded-full bg-primary/10 blur-[120px]" />
 
         {/* Content */}
-        <div className="relative flex flex-1 flex-col px-4 pt-4 pb-6 md:px-8 md:pt-6 md:pb-10">
+        <div className="relative flex flex-1 flex-col px-4 pt-4 pb-2 md:px-8 md:pt-6 md:pb-3">
           {/* Nav Header */}
           <motion.div
             initial={{ opacity: 0, y: -16 }}
@@ -259,7 +260,7 @@ export default function Landing() {
           </motion.div>
 
           {/* Views layout: Tabbed on desktop, Continuous vertical scroll on mobile */}
-          <div className="mx-auto mt-12 hidden w-full max-w-7xl flex-1 flex-col justify-center md:flex md:mt-16">
+          <div className="mx-auto mt-8 hidden w-full max-w-7xl flex-1 flex-col justify-center md:flex md:mt-10">
             <AnimatePresence mode="wait">
               {view === "home" && <HomeView key="home" />}
               {view === "features" && <FeaturesView key="features" />}
@@ -292,59 +293,64 @@ export default function Landing() {
           </div>
 
           {/* Footer strip - visible on every view */}
-          <footer className="mx-auto mt-8 flex w-full max-w-7xl flex-col items-center justify-between gap-3 lg:flex-row">
-            <p className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-center text-xs text-muted-foreground md:text-sm">
-              <span>© {new Date().getFullYear()} ParkVahan</span>
-              <span aria-hidden="true">·</span>
-              <span>
-                A product of{" "}
-                <a
-                  href={AMBUGRID_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="font-medium text-foreground underline-offset-4 transition-colors hover:text-primary hover:underline"
-                >
-                  AmbuGrid System
-                </a>
-              </span>
-            </p>
-            <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-xs md:text-sm">
-              <Link href="/about" className="text-muted-foreground transition-colors hover:text-foreground">
-                About ParkVahan
-              </Link>
-              <span aria-hidden="true" className="text-muted-foreground">
-                ·
-              </span>
-              <Link href="/faq" className="text-muted-foreground transition-colors hover:text-foreground">
-                FAQ
-              </Link>
-              <span aria-hidden="true" className="text-muted-foreground">
-                ·
-              </span>
-              <Link href="/privacy" className="text-muted-foreground transition-colors hover:text-foreground">
-                Privacy Policy
-              </Link>
-              <span aria-hidden="true" className="text-muted-foreground">
-                ·
-              </span>
-              <Link href="/terms" className="text-muted-foreground transition-colors hover:text-foreground">
-                Terms &amp; Conditions
-              </Link>
+          <footer className="mx-auto mt-4 flex w-full max-w-7xl flex-col items-center gap-2.5 pb-1 md:pb-2 text-xs text-muted-foreground">
+            {/* Main single line on desktop: copyright on left, links in center, socials on right */}
+            <div className="flex w-full flex-col items-center justify-between gap-3 md:text-sm lg:flex-row">
+              {/* Left: Brand & Copyright */}
+              <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-center">
+                <span>© {new Date().getFullYear()} ParkVahan</span>
+                <span aria-hidden="true">·</span>
+                <span>
+                  A product of{" "}
+                  <a
+                    href={AMBUGRID_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-medium text-foreground underline-offset-4 transition-colors hover:text-primary hover:underline"
+                  >
+                    AmbuGrid System
+                  </a>
+                </span>
+              </div>
+
+              {/* Center: Links */}
+              <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-center">
+                <Link href="/about" className="transition-colors hover:text-foreground">
+                  About ParkVahan
+                </Link>
+                <span aria-hidden="true">·</span>
+                <Link href="/faq" className="transition-colors hover:text-foreground">
+                  FAQ
+                </Link>
+                <span aria-hidden="true">·</span>
+                <Link href="/privacy" className="transition-colors hover:text-foreground">
+                  Privacy Policy
+                </Link>
+                <span aria-hidden="true">·</span>
+                <Link href="/terms" className="transition-colors hover:text-foreground">
+                  Terms &amp; Conditions
+                </Link>
+              </div>
+
+              {/* Right: Social Icons */}
+              <div className="flex shrink-0 items-center gap-1.5">
+                {SOCIALS.map((s) => (
+                  <a
+                    key={s.label}
+                    href={s.href}
+                    aria-label={s.label}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex h-7 w-7 items-center justify-center rounded-full border border-foreground/10 text-muted-foreground transition hover:border-primary/50 hover:text-primary"
+                  >
+                    {s.icon}
+                  </a>
+                ))}
+              </div>
             </div>
-            <div className="flex items-center gap-2">
-              {SOCIALS.map((s) => (
-                <a
-                  key={s.label}
-                  href={s.href}
-                  aria-label={s.label}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex h-8 w-8 items-center justify-center rounded-full border border-foreground/10 text-muted-foreground transition hover:border-primary/50 hover:text-primary"
-                >
-                  {s.icon}
-                </a>
-              ))}
-            </div>
+
+            {/* Designed & developed credit stick to bottom with small padding */}
+            <DeveloperCreditBottom />
           </footer>
         </div>
 

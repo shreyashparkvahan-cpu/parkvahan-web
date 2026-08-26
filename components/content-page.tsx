@@ -1,6 +1,7 @@
 import Image from "next/image"
 import Link from "next/link"
 import { ArrowLeft } from "lucide-react"
+import { DeveloperCreditBottom } from "@/components/developer-credit"
 import { CONTACT_EMAIL } from "@/lib/site"
 
 /** Shared shell for text-first, crawlable content pages (/about, /faq). */
@@ -46,12 +47,15 @@ export function ContentPage({
 
         {children}
 
-        <footer className="mt-14 border-t border-foreground/10 pt-6 text-sm text-muted-foreground">
-          Questions? Write to{" "}
-          <a href={`mailto:${CONTACT_EMAIL}`} className="text-primary hover:underline">
-            {CONTACT_EMAIL}
-          </a>
-          .
+        <footer className="mt-12 flex flex-wrap items-center justify-between gap-3 border-t border-foreground/10 pt-4 text-xs text-muted-foreground sm:text-sm">
+          <div>
+            Questions? Write to{" "}
+            <a href={`mailto:${CONTACT_EMAIL}`} className="text-primary hover:underline">
+              {CONTACT_EMAIL}
+            </a>
+            .
+          </div>
+          <DeveloperCreditBottom />
         </footer>
       </article>
     </main>

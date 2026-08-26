@@ -48,3 +48,9 @@ export const SOCIAL_URLS = {
   instagram: "https://www.instagram.com/parkvahan",
   facebook: "https://www.facebook.com/parkvahan",
 } as const
+
+// Developer credit
+export const DEVELOPER_NAME = "Shubham Pawade"
+export const DEVELOPER_GITHUB_URL = "https://github.com/shubhamspawade"
+export const DEVELOPER_GITHUB_HANDLE = "@shubhamspawade"
+

@@ -1,7 +1,7 @@
 import type { Metadata } from "next"
 import { Bullets, ContentPage, P, Section } from "@/components/content-page"
 import { ORG_ID, WEBSITE_ID, breadcrumbSchema } from "@/lib/seo"
-import { AMBUGRID_URL, COMPANY_NAME, SITE_URL } from "@/lib/site"
+import { AMBUGRID_URL, COMPANY_NAME, DEVELOPER_GITHUB_URL, DEVELOPER_NAME, SITE_URL } from "@/lib/site"
 
 export const metadata: Metadata = {
   title: "About ParkVahan (Park Vahan) – Smart Parking App by AmbuGrid System",
@@ -91,6 +91,15 @@ export default function AboutPage() {
               className="text-primary hover:underline"
             >
               {COMPANY_NAME}
+            </a>
+            , built by{" "}
+            <a
+              href={DEVELOPER_GITHUB_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-medium text-foreground hover:text-primary hover:underline"
+            >
+              {DEVELOPER_NAME}
             </a>
             , and is being rolled out across India. The Android app covers all three sides of a parking
             operation — the driver booking a slot, the owner running the facility, and the guard at the gate.
