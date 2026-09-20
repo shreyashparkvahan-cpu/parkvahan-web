@@ -50,7 +50,7 @@ export const SOCIAL_URLS = {
 } as const
 
 // Developer credit
-export const DEVELOPER_NAME = "Shubham Pawade"
-export const DEVELOPER_GITHUB_URL = "https://github.com/shubhamspawade"
-export const DEVELOPER_GITHUB_HANDLE = "@shubhamspawade"
+export const DEVELOPER_NAME = "AmbuGrid System"
+export const DEVELOPER_GITHUB_URL = "https://github.com/ambugridsystem-admin"
+export const DEVELOPER_GITHUB_HANDLE = "@ambugridsystem-admin"
 
