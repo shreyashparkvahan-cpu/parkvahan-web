@@ -156,3 +156,16 @@
     animation: none;
   }
 }
+
+/* Scrollbars are hidden site-wide: the page is a dark, full-bleed layout where
+   the light scrollbar reads as a stray stripe, and the desktop view area
+   scrolls by only a few pixels anyway. Scrolling itself is unaffected. */
+html,
+.pv-no-scrollbar {
+  scrollbar-width: none;
+}
+
+html::-webkit-scrollbar,
+.pv-no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
