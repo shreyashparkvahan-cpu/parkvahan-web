@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useRef, useState } from "react"
-import { AnimatePresence, animate, motion, useMotionValue } from "framer-motion"
+import { AnimatePresence, animate, motion, useAnimationFrame, useMotionValue, useReducedMotion } from "framer-motion"
 import {
   ArrowUpRight,
   Building2,
@@ -51,6 +51,14 @@ const SOCIALS = [
   { label: "Facebook", href: SOCIAL_URLS.facebook, icon: <Facebook className="h-4 w-4" /> },
 ]
 
+// Wheel events belonging to one flick arrive a frame or two apart; a gap this
+// long means the user has started a new gesture.
+const WHEEL_GESTURE_GAP_MS = 150
+
+// A view overflowing by less than this counts as fully read, so a few stray
+// pixels never block the next flick from moving on.
+const EDGE_SLOP_PX = 48
+
 const NAV: { key: View; label: string }[] = [
   { key: "home", label: "Home" },
   { key: "features", label: "Features" },
@@ -63,6 +71,7 @@ const NAV: { key: View; label: string }[] = [
 export default function Landing() {
   const [view, setView] = useState<View>("home")
   const [menuOpen, setMenuOpen] = useState(false)
+  const viewsRef = useRef<HTMLDivElement>(null)
   const viewRef = useRef(view)
   viewRef.current = view
   const lastSwitchRef = useRef(0)
@@ -76,6 +85,7 @@ export default function Landing() {
         el.scrollIntoView({ behavior: "smooth" })
       }
     } else {
+      viewsRef.current?.scrollTo({ top: 0 })
       window.scrollTo({ top: 0 })
     }
   }
@@ -89,26 +99,46 @@ export default function Landing() {
       if (next < 0 || next >= NAV.length) return
       lastSwitchRef.current = Date.now()
       setView(NAV[next].key)
+      viewsRef.current?.scrollTo({ top: 0 })
       window.scrollTo({ top: 0 })
     }
 
-    // Only hijack when the page itself has nowhere left to scroll on desktop.
+    // On desktop the shell is locked to one viewport and the views area is the
+    // scroller, so edges are read from it rather than from the document.
     const edgeState = () => {
-      const el = document.scrollingElement
+      const el = viewsRef.current ?? document.scrollingElement
       if (!el) return { atTop: true, atBottom: true }
       return {
-        atTop: el.scrollTop <= 4,
-        atBottom: el.scrollTop + el.clientHeight >= el.scrollHeight - 4,
+        atTop: el.scrollTop <= EDGE_SLOP_PX,
+        atBottom: el.scrollTop + el.clientHeight >= el.scrollHeight - EDGE_SLOP_PX,
       }
     }
 
+    // A trackpad flick keeps emitting wheel events for a second or two after
+    // the fingers lift, so one gesture is allowed to switch the view only once.
+    // Momentum decays in a single direction and never reverses: a pause or a
+    // change of direction therefore marks the start of a new gesture.
+    let lastWheelAt = 0
+    let lastWheelDir = 0
+    let gestureUsed = false
+
     const onWheel = (e: WheelEvent) => {
       if (window.innerWidth < 768) return
-      if (Date.now() - lastSwitchRef.current < 1200) return
+      const now = Date.now()
+      const dir = e.deltaY > 0 ? 1 : e.deltaY < 0 ? -1 : lastWheelDir
+      if (now - lastWheelAt > WHEEL_GESTURE_GAP_MS || dir !== lastWheelDir) gestureUsed = false
+      lastWheelAt = now
+      lastWheelDir = dir
+      if (gestureUsed) return
       if (Math.abs(e.deltaY) < 24) return
       const { atTop, atBottom } = edgeState()
-      if (e.deltaY > 0 && atBottom) go(1)
-      else if (e.deltaY < 0 && atTop) go(-1)
+      if (e.deltaY > 0 && atBottom) {
+        gestureUsed = true
+        go(1)
+      } else if (e.deltaY < 0 && atTop) {
+        gestureUsed = true
+        go(-1)
+      }
     }
 
     let touchStartY = 0
@@ -137,8 +167,8 @@ export default function Landing() {
   }, [])
 
   return (
-    <main className="min-h-screen w-full max-w-full overflow-x-hidden bg-foreground p-0 md:p-5">
-      <section className="relative flex min-h-screen w-full max-w-full flex-col overflow-x-hidden rounded-none bg-background md:min-h-[calc(100vh-2.5rem)] md:rounded-[28px]">
+    <main className="min-h-screen w-full max-w-full overflow-x-hidden bg-background p-0">
+      <section className="relative flex min-h-screen w-full max-w-full flex-col overflow-x-hidden bg-background md:h-screen">
         {/* Background image */}
         <div className="absolute inset-0">
           <Image
@@ -157,7 +187,7 @@ export default function Landing() {
         <div className="pointer-events-none absolute bottom-0 right-0 h-[30rem] w-[30rem] rounded-full bg-primary/10 blur-[120px]" />
 
         {/* Content */}
-        <div className="relative flex flex-1 flex-col px-4 pt-4 pb-2 md:px-8 md:pt-6 md:pb-3">
+        <div className="relative flex min-h-0 flex-1 flex-col px-4 pt-4 pb-2 md:px-8 md:pt-6 md:pb-3">
           {/* Nav Header */}
           <motion.div
             initial={{ opacity: 0, y: -16 }}
@@ -260,7 +290,10 @@ export default function Landing() {
           </motion.div>
 
           {/* Views layout: Tabbed on desktop, Continuous vertical scroll on mobile */}
-          <div className="mx-auto mt-8 hidden w-full max-w-7xl flex-1 flex-col justify-center md:flex md:mt-10">
+          <div
+            ref={viewsRef}
+            className="pv-no-scrollbar mx-auto mt-8 hidden w-full max-w-7xl min-h-0 flex-1 flex-col justify-center-safe overflow-x-clip overflow-y-auto md:flex md:mt-10"
+          >
             <AnimatePresence mode="wait">
               {view === "home" && <HomeView key="home" />}
               {view === "features" && <FeaturesView key="features" />}
@@ -489,7 +522,7 @@ function HomeView() {
       {/* Phone mockup - shows the first user screenshot from public/screens/ */}
       <motion.div variants={item} className="relative mx-auto hidden md:block">
         <div className="absolute -inset-8 rounded-[3rem] bg-primary/20 blur-3xl" />
-        <div className="relative h-[36rem] w-[17.5rem] rounded-[2.75rem] border border-primary/25 bg-black p-2 shadow-[0_20px_60px_-15px_rgba(0,0,0,0.7)] lg:h-[40rem] lg:w-[19.5rem]">
+        <div className="relative h-[min(36rem,62vh)] w-[min(17.5rem,30.2vh)] rounded-[2.75rem] border border-primary/25 bg-black p-2 shadow-[0_20px_60px_-15px_rgba(0,0,0,0.7)] lg:h-[min(40rem,62vh)] lg:w-[min(19.5rem,30.2vh)]">
           {/* Punch-hole camera */}
           <span className="absolute left-1/2 top-4 z-20 h-2 w-2 -translate-x-1/2 rounded-full bg-white/30" />
           {/* Side buttons */}
@@ -819,39 +852,52 @@ function FeaturesView() {
   )
 }
 
+// The strip is rendered three times and the offset is wrapped by the width of
+// one copy, so the seam is never visible. Three copies rather than two means a
+// drag can never pull an empty edge into view before the offset is wrapped.
+const MARQUEE_COPIES = 3
+const MARQUEE_PX_PER_SECOND = 50
+const ARROW_STEP_PX = 256
+
+/** Keeps the offset inside the middle copy, which has a full copy either side. */
+function wrapOffset(value: number, loopWidth: number) {
+  if (loopWidth <= 0) return value
+  const span = 2 * loopWidth
+  return ((((value + span) % loopWidth) + loopWidth) % loopWidth) - span
+}
+
 function PhoneCarousel({ screens }: { screens: readonly string[] }) {
   const wrapperRef = useRef<HTMLDivElement>(null)
-  const viewportRef = useRef<HTMLDivElement>(null)
-  const trackRef = useRef<HTMLDivElement>(null)
-  const [maxDrag, setMaxDrag] = useState(0)
-  const maxDragRef = useRef(0)
-  maxDragRef.current = maxDrag
+  const copyRef = useRef<HTMLDivElement>(null)
+  const [loopWidth, setLoopWidth] = useState(0)
+  const loopWidthRef = useRef(0)
+  loopWidthRef.current = loopWidth
+  // Hover pauses the drift; `busy` means a drag or an arrow animation owns the
+  // offset and the loop must not write to it in the same frame.
+  const pausedRef = useRef(false)
+  const busyRef = useRef(false)
+  const reduceMotion = useReducedMotion()
   const x = useMotionValue(0)
 
   useEffect(() => {
     const measure = () => {
-      const vp = viewportRef.current
-      const tr = trackRef.current
-      if (!vp || !tr) return
-      const next = Math.max(0, tr.scrollWidth - vp.clientWidth)
-      setMaxDrag(next)
-      // Start with the 3rd phone (or the middle one, if fewer) dead-center
-      // in the viewport, clamped so we never reveal empty space at an edge.
-      const targetIdx = Math.min(2, tr.children.length - 1)
-      const target = tr.children[targetIdx] as HTMLElement | undefined
-      if (target) {
-        const childCenter = target.offsetLeft + target.offsetWidth / 2
-        // Nudge the row slightly to the right of dead-center.
-        const offset = vp.clientWidth / 2 - childCenter + 72
-        x.set(Math.max(-next, Math.min(0, offset)))
-      } else {
-        x.set(-next / 2)
-      }
+      const el = copyRef.current
+      if (!el) return
+      const width = el.offsetWidth
+      setLoopWidth(width)
+      x.set(wrapOffset(x.get(), width))
     }
     measure()
     window.addEventListener("resize", measure)
     return () => window.removeEventListener("resize", measure)
   }, [screens, x])
+
+  useAnimationFrame((_, delta) => {
+    const width = loopWidthRef.current
+    if (width <= 0 || busyRef.current) return
+    const advance = pausedRef.current || reduceMotion ? 0 : (delta / 1000) * MARQUEE_PX_PER_SECOND
+    x.set(wrapOffset(x.get() - advance, width))
+  })
 
   // Wheel over the phones scrolls the carousel horizontally instead of
   // switching views (stopPropagation keeps it from the window handler).
@@ -859,59 +905,86 @@ function PhoneCarousel({ screens }: { screens: readonly string[] }) {
     const el = wrapperRef.current
     if (!el) return
     const onWheel = (e: WheelEvent) => {
-      if (maxDragRef.current <= 0) return
+      const width = loopWidthRef.current
+      if (width <= 0) return
       e.preventDefault()
       e.stopPropagation()
       const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY
-      x.set(Math.max(-maxDragRef.current, Math.min(0, x.get() - delta)))
+      x.set(wrapOffset(x.get() - delta, width))
     }
     el.addEventListener("wheel", onWheel, { passive: false })
     return () => el.removeEventListener("wheel", onWheel)
   }, [x])
 
   const slide = (dir: 1 | -1) => {
-    const target = Math.max(-maxDrag, Math.min(0, x.get() - dir * 256))
-    animate(x, target, { type: "spring", stiffness: 300, damping: 30 })
+    busyRef.current = true
+    animate(x, x.get() - dir * ARROW_STEP_PX, {
+      type: "spring",
+      stiffness: 300,
+      damping: 30,
+      onComplete: () => {
+        x.set(wrapOffset(x.get(), loopWidthRef.current))
+        busyRef.current = false
+      },
+    })
   }
 
   return (
-    <div ref={wrapperRef} className="relative px-8 sm:px-12 md:px-14">
-      <div
-        ref={viewportRef}
-        className="overflow-hidden py-2 [-webkit-mask-image:linear-gradient(to_right,transparent,black_4%,black_96%,transparent)] [mask-image:linear-gradient(to_right,transparent,black_4%,black_96%,transparent)]"
-      >
+    <div
+      ref={wrapperRef}
+      className="relative px-8 sm:px-12 md:px-14"
+      onMouseEnter={() => {
+        pausedRef.current = true
+      }}
+      onMouseLeave={() => {
+        pausedRef.current = false
+      }}
+    >
+      <div className="overflow-hidden py-2 [-webkit-mask-image:linear-gradient(to_right,transparent,black_4%,black_96%,transparent)] [mask-image:linear-gradient(to_right,transparent,black_4%,black_96%,transparent)]">
         <motion.div
-          ref={trackRef}
           drag="x"
-          dragConstraints={{ left: -maxDrag, right: 0 }}
+          dragConstraints={{ left: -2 * loopWidth, right: 0 }}
           dragElastic={0.08}
+          dragMomentum={false}
+          onDragStart={() => {
+            busyRef.current = true
+          }}
+          onDragEnd={() => {
+            x.set(wrapOffset(x.get(), loopWidthRef.current))
+            busyRef.current = false
+          }}
           style={{ x }}
-          className="mx-auto flex w-max cursor-grab gap-5 active:cursor-grabbing md:gap-6"
+          className="flex w-max cursor-grab active:cursor-grabbing"
         >
-          {screens.map((src) => (
-            <AndroidFrame key={src} src={src} />
+          {Array.from({ length: MARQUEE_COPIES }, (_, copy) => (
+            <div
+              key={copy}
+              ref={copy === 0 ? copyRef : undefined}
+              aria-hidden={copy > 0}
+              className="flex shrink-0 gap-5 pr-5 md:gap-6 md:pr-6"
+            >
+              {screens.map((src) => (
+                <AndroidFrame key={src} src={src} />
+              ))}
+            </div>
           ))}
         </motion.div>
       </div>
 
-      {maxDrag > 0 && (
-        <>
-          <button
-            onClick={() => slide(-1)}
-            aria-label="Previous screenshots"
-            className="absolute left-0 top-1/2 z-10 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-foreground/15 bg-background/80 text-foreground backdrop-blur-md transition hover:border-primary hover:bg-primary hover:text-primary-foreground md:h-11 md:w-11"
-          >
-            <ChevronLeft className="h-5 w-5" />
-          </button>
-          <button
-            onClick={() => slide(1)}
-            aria-label="Next screenshots"
-            className="absolute right-0 top-1/2 z-10 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-foreground/15 bg-background/80 text-foreground backdrop-blur-md transition hover:border-primary hover:bg-primary hover:text-primary-foreground md:h-11 md:w-11"
-          >
-            <ChevronRight className="h-5 w-5" />
-          </button>
-        </>
-      )}
+      <button
+        onClick={() => slide(-1)}
+        aria-label="Previous screenshots"
+        className="absolute left-0 top-1/2 z-10 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-foreground/15 bg-background/80 text-foreground backdrop-blur-md transition hover:border-primary hover:bg-primary hover:text-primary-foreground md:h-11 md:w-11"
+      >
+        <ChevronLeft className="h-5 w-5" />
+      </button>
+      <button
+        onClick={() => slide(1)}
+        aria-label="Next screenshots"
+        className="absolute right-0 top-1/2 z-10 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-foreground/15 bg-background/80 text-foreground backdrop-blur-md transition hover:border-primary hover:bg-primary hover:text-primary-foreground md:h-11 md:w-11"
+      >
+        <ChevronRight className="h-5 w-5" />
+      </button>
     </div>
   )
 }
