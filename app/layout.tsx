@@ -1,12 +1,15 @@
 import type { Metadata, Viewport } from 'next'
-import { Poppins } from 'next/font/google'
+import { Instrument_Serif, Poppins } from 'next/font/google'
 import Script from 'next/script'
 import { Analytics } from '@vercel/analytics/next'
 import './globals.css'
 import { AMBUGRID_URL, BING_SITE_VERIFICATION, COMPANY_NAME, GOOGLE_SITE_VERIFICATION, SITE_NAME, SITE_URL } from '@/lib/site'
 import { appSchema, organizationSchema, websiteSchema } from '@/lib/seo'
 
-const poppins = Poppins({ subsets: ["latin"], weight: ["300", "400", "500", "600", "700"], variable: '--font-poppins', display: 'swap' });
+const poppins = Poppins({ subsets: ["latin", "devanagari"], weight: ["300", "400", "500", "600", "700"], variable: '--font-poppins', display: 'swap' });
+
+// Display serif used for the editorial accents on the About page.
+const instrumentSerif = Instrument_Serif({ subsets: ["latin"], weight: ["400"], style: ["normal", "italic"], variable: '--font-serif-display', display: 'swap' });
 
 const TITLE = 'ParkVahan – Smart Parking App to Find, Reserve & Pay for Parking'
 const DESCRIPTION =
@@ -104,7 +107,7 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="en-IN" className={`${poppins.variable} bg-background`}>
+    <html lang="en-IN" className={`${poppins.variable} ${instrumentSerif.variable} bg-background`}>
       <head>
         <Script
           src="https://www.googletagmanager.com/gtag/js?id=G-NWSZNNXFL7"

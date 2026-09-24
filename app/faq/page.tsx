@@ -1,6 +1,6 @@
 import type { Metadata } from "next"
-import { ContentPage } from "@/components/content-page"
-import { FAQ_GROUPS } from "@/lib/faq-content"
+import { SiteShell } from "@/components/site-shell"
+import { FaqView } from "@/components/views/faq"
 import { ORG_ID, WEBSITE_ID, breadcrumbSchema, faqSchema } from "@/lib/seo"
 import { SITE_URL } from "@/lib/site"
 
@@ -34,24 +34,9 @@ export default function FaqPage() {
         suppressHydrationWarning
         dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
       />
-      <ContentPage
-        title="ParkVahan FAQ"
-        intro="Common questions about booking parking with ParkVahan, taking payments as a parking owner, and verifying vehicles as a guard. Every answer below is on the page in full — nothing is hidden behind a tap."
-      >
-        {FAQ_GROUPS.map((group) => (
-          <section key={group.key} className="mt-10">
-            <h2 className="text-lg font-semibold md:text-xl">For {group.label.toLowerCase()}s</h2>
-            <dl className="mt-4 divide-y divide-foreground/10 rounded-2xl border border-foreground/10">
-              {group.items.map((faq) => (
-                <div key={faq.q} className="px-5 py-4">
-                  <dt className="text-sm font-medium text-foreground md:text-base">{faq.q}</dt>
-                  <dd className="mt-2 text-sm leading-relaxed text-muted-foreground md:text-base">{faq.a}</dd>
-                </div>
-              ))}
-            </dl>
-          </section>
-        ))}
-      </ContentPage>
+      <SiteShell variant="faq">
+        <FaqView />
+      </SiteShell>
     </>
   )
 }
