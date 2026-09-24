@@ -4,24 +4,24 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
-  --background: #000000;
+  --background: #09090b;
   --foreground: #fefefe;
-  --card: #000000;
+  --card: #111113;
   --card-foreground: #fefefe;
-  --popover: #000000;
+  --popover: #111113;
   --popover-foreground: #fefefe;
   --primary: #feae06;
   --primary-foreground: #000000;
-  --secondary: #feae06;
-  --secondary-foreground: #000000;
-  --muted: #0a0a0a;
-  --muted-foreground: #aaa;
-  --accent: #feae06;
-  --accent-foreground: #000000;
-  --destructive: #feae06;
-  --destructive-foreground: #000000;
-  --border: #feae06;
-  --input: #feae06;
+  --secondary: #18181b;
+  --secondary-foreground: #fefefe;
+  --muted: #18181b;
+  --muted-foreground: #b4b4bd;
+  --accent: #18181b;
+  --accent-foreground: #fefefe;
+  --destructive: #ef4444;
+  --destructive-foreground: #fefefe;
+  --border: #26262b;
+  --input: #26262b;
   --ring: #feae06;
   --chart-1: #feae06;
   --chart-2: #fefefe;
@@ -29,53 +29,54 @@
   --chart-4: #fefefe;
   --chart-5: #feae06;
   --radius: 0.625rem;
-  --sidebar: #000000;
+  --sidebar: #09090b;
   --sidebar-foreground: #fefefe;
   --sidebar-primary: #feae06;
   --sidebar-primary-foreground: #000000;
-  --sidebar-accent: #feae06;
-  --sidebar-accent-foreground: #000000;
-  --sidebar-border: #feae06;
+  --sidebar-accent: #18181b;
+  --sidebar-accent-foreground: #fefefe;
+  --sidebar-border: #26262b;
   --sidebar-ring: #feae06;
 }
 
 .dark {
-  --background: #000000;
+  --background: #09090b;
   --foreground: #fefefe;
-  --card: #000000;
+  --card: #111113;
   --card-foreground: #fefefe;
-  --popover: #000000;
+  --popover: #111113;
   --popover-foreground: #fefefe;
   --primary: #feae06;
   --primary-foreground: #000000;
-  --secondary: #feae06;
-  --secondary-foreground: #000000;
-  --muted: #0a0a0a;
-  --muted-foreground: #aaa;
-  --accent: #feae06;
-  --accent-foreground: #000000;
-  --destructive: #feae06;
-  --destructive-foreground: #000000;
-  --border: #feae06;
-  --input: #feae06;
+  --secondary: #18181b;
+  --secondary-foreground: #fefefe;
+  --muted: #18181b;
+  --muted-foreground: #b4b4bd;
+  --accent: #18181b;
+  --accent-foreground: #fefefe;
+  --destructive: #ef4444;
+  --destructive-foreground: #fefefe;
+  --border: #26262b;
+  --input: #26262b;
   --ring: #feae06;
   --chart-1: #feae06;
   --chart-2: #fefefe;
   --chart-3: #feae06;
   --chart-4: #fefefe;
   --chart-5: #feae06;
-  --sidebar: #000000;
+  --sidebar: #09090b;
   --sidebar-foreground: #fefefe;
   --sidebar-primary: #feae06;
   --sidebar-primary-foreground: #000000;
-  --sidebar-accent: #feae06;
-  --sidebar-accent-foreground: #000000;
-  --sidebar-border: #feae06;
+  --sidebar-accent: #18181b;
+  --sidebar-accent-foreground: #fefefe;
+  --sidebar-border: #26262b;
   --sidebar-ring: #feae06;
 }
 
 @theme inline {
   --font-sans: var(--font-poppins), ui-sans-serif, system-ui;
+  --font-serif: var(--font-serif-display), ui-serif, Georgia, serif;
   --font-mono: 'Geist Mono', 'Geist Mono Fallback';
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -158,14 +159,34 @@
 }
 
 /* Scrollbars are hidden site-wide: the page is a dark, full-bleed layout where
-   the light scrollbar reads as a stray stripe, and the desktop view area
-   scrolls by only a few pixels anyway. Scrolling itself is unaffected. */
-html,
-.pv-no-scrollbar {
+   the light scrollbar reads as a stray stripe. Scrolling itself is unaffected. */
+html {
   scrollbar-width: none;
 }
 
-html::-webkit-scrollbar,
-.pv-no-scrollbar::-webkit-scrollbar {
+html::-webkit-scrollbar {
   display: none;
+}
+
+/* Hero photograph mask. Two layers intersected: a radial falloff softens the
+   left and right edges, and a vertical gradient fades the top and bottom, so
+   the image has no hard boundary on any side and dissolves into the section
+   below. Tuned separately for portrait phones, where a desktop-shaped ellipse
+   would pinch the sides. */
+.pv-hero-mask {
+  -webkit-mask-image: radial-gradient(ellipse 110% 62% at 50% 42%, black 34%, transparent 100%),
+    linear-gradient(to bottom, transparent 0%, black 18%, black 58%, transparent 100%);
+  mask-image: radial-gradient(ellipse 110% 62% at 50% 42%, black 34%, transparent 100%),
+    linear-gradient(to bottom, transparent 0%, black 18%, black 58%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}
+
+@media (min-width: 768px) {
+  .pv-hero-mask {
+    -webkit-mask-image: radial-gradient(ellipse 78% 66% at 50% 42%, black 36%, transparent 100%),
+      linear-gradient(to bottom, transparent 0%, black 16%, black 56%, transparent 100%);
+    mask-image: radial-gradient(ellipse 78% 66% at 50% 42%, black 36%, transparent 100%),
+      linear-gradient(to bottom, transparent 0%, black 16%, black 56%, transparent 100%);
+  }
 }

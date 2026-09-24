@@ -7,6 +7,7 @@ export const COMPANY_NAME = "AmbuGrid System"
 export const AMBUGRID_URL = "https://www.ambugridsystem.com/"
 export const CONTACT_EMAIL = "support@parkvahan.com"
 
+
 // Spelling variants people actually type. Google currently spell-corrects
 // "parkvahan" to the far larger "parivahan" (the government transport portal),
 // so every variant below is published as schema.org alternateName to teach
