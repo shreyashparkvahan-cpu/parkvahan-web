@@ -1,7 +1,6 @@
 import type { Metadata, Viewport } from 'next'
 import { Instrument_Serif, Poppins } from 'next/font/google'
 import Script from 'next/script'
-import { Analytics } from '@vercel/analytics/next'
 import './globals.css'
 import { AMBUGRID_URL, BING_SITE_VERIFICATION, COMPANY_NAME, GOOGLE_SITE_VERIFICATION, SITE_NAME, SITE_URL } from '@/lib/site'
 import { appSchema, organizationSchema, websiteSchema } from '@/lib/seo'
@@ -130,7 +129,6 @@ export default function RootLayout({
       </head>
       <body className="font-sans antialiased bg-background text-foreground">
         {children}
-        {process.env.NODE_ENV === 'production' && <Analytics />}
       </body>
     </html>
   )

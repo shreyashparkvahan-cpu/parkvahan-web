@@ -2,7 +2,7 @@
 
 import { useState } from "react"
 import { motion } from "framer-motion"
-import { ArrowUpRight, Clock, Mail, MapPin, MessageCircle, Smartphone } from "lucide-react"
+import { ArrowUpRight, Clock, Loader2, Mail, MapPin, MessageCircle, Smartphone } from "lucide-react"
 import { SentDialog } from "@/components/sent-dialog"
 import { item, stagger } from "@/lib/motion"
 import { emailSchema, fieldError, messageSchema, nameSchema, phoneSchema } from "@/lib/validation"
@@ -233,11 +233,19 @@ export function ContactView() {
         <button
           type="submit"
           disabled={status === "sending"}
-          className="group flex h-12 w-full items-center justify-center gap-3 rounded-full bg-primary pl-4 pr-2 text-sm font-semibold text-primary-foreground transition hover:bg-primary/90 disabled:opacity-70 md:text-base"
+          aria-busy={status === "sending"}
+          // The arrow is positioned rather than laid out inline, so the label
+          // sits at the true centre of the button instead of being pushed left
+          // by the icon's width.
+          className="group relative flex h-12 w-full items-center justify-center rounded-full bg-primary px-14 text-sm font-semibold text-primary-foreground transition hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-70 md:text-base"
         >
-          <span className="flex-1 text-center">{status === "sending" ? "Sending…" : "Send message"}</span>
-          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-background md:h-9 md:w-9">
-            <ArrowUpRight className="h-4 w-4 text-primary transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+          <span>{status === "sending" ? "Sending…" : "Send message"}</span>
+          <span className="absolute right-2 flex h-8 w-8 items-center justify-center rounded-full bg-background md:h-9 md:w-9">
+            {status === "sending" ? (
+              <Loader2 className="h-4 w-4 animate-spin text-primary" />
+            ) : (
+              <ArrowUpRight className="h-4 w-4 text-primary transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+            )}
           </span>
         </button>
         {status === "mailto" && (

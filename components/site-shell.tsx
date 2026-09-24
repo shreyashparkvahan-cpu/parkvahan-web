@@ -25,7 +25,7 @@ const SOCIALS = [
   { label: "Facebook", href: SOCIAL_URLS.facebook, icon: <Facebook className="h-4 w-4" /> },
 ]
 
-export type ShellVariant = "home" | "about" | "features" | "solutions" | "community" | "faq" | "contact" | "none"
+export type ShellVariant = "home" | "about" | "features" | "solutions" | "community" | "faq" | "contact" | "legal" | "none"
 
 const GLOW = "pointer-events-none absolute rounded-full blur-[120px]"
 
@@ -50,6 +50,13 @@ export function Backdrop({ variant }: { variant: ShellVariant }) {
         <>
           <div className={`${GLOW} -top-32 left-1/4 h-[32rem] w-[32rem] bg-primary/13`} />
           <div className={`${GLOW} bottom-0 -right-24 h-[26rem] w-[26rem] bg-primary/8`} />
+        </>
+      )
+    case "legal":
+      return (
+        <>
+          <div className={`${GLOW} -top-40 right-1/4 h-[30rem] w-[30rem] bg-primary/10`} />
+          <div className={`${GLOW} bottom-1/3 -left-32 h-[24rem] w-[24rem] bg-primary/7`} />
         </>
       )
     case "faq":
@@ -233,8 +240,13 @@ export function SiteShell({
             </AnimatePresence>
           </motion.div>
 
-          {/* Page content */}
-          <div className="mx-auto mt-8 w-full max-w-7xl flex-1 md:mt-10">{children}</div>
+          {/* Page content. Centred vertically so short pages sit in the middle of
+              the viewport instead of hugging the nav with dead space beneath.
+              `-safe` falls back to top alignment once content is taller than the
+              space available, which is what long pages need. */}
+          <div className="mx-auto mt-8 flex w-full max-w-7xl flex-1 flex-col justify-center-safe md:mt-10">
+            {children}
+          </div>
 
           {/* Footer strip */}
           <footer className="mx-auto mt-24 flex w-full max-w-7xl flex-col items-center gap-2.5 pb-6 md:mt-32 md:pb-8 text-xs text-muted-foreground">
