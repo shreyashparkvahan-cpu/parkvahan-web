@@ -8,24 +8,29 @@ import { item, stagger } from "@/lib/motion"
 
 // Drop your app screenshots into public/screens/ with these exact names
 // (png or update the extensions below). Missing files show a placeholder.
+// Only screenshots that actually exist in public/screens are listed. The
+// carousel pads the row out to FRAMES_PER_PERSONA with empty frames, so a
+// missing file never becomes a 404 — add a path here when the image lands.
+const FRAMES_PER_PERSONA = 6
+
 const PERSONAS = [
   {
     key: "user",
     label: "User",
     tagline: "Search nearby parking, reserve a slot, navigate to the gate, and pay - all in one app.",
-    screens: Array.from({ length: 6 }, (_, i) => `/screens/user-${i + 1}.png`),
+    screens: ["/screens/user-3.png"],
   },
   {
     key: "owner",
     label: "Parking Owner",
     tagline: "Capacity, pricing, live occupancy, revenue, and staff - managed from one dashboard.",
-    screens: Array.from({ length: 6 }, (_, i) => `/screens/owner-${i + 1}.png`),
+    screens: ["/screens/owner-3.png"],
   },
   {
     key: "guard",
     label: "Guard",
     tagline: "Scan bookings, verify entry and exit, and handle walk-ins in real time.",
-    screens: Array.from({ length: 6 }, (_, i) => `/screens/guard-${i + 1}.png`),
+    screens: ["/screens/guard-3.png"],
   },
 ] as const
 
@@ -111,6 +116,13 @@ function wrapOffset(value: number, loopWidth: number) {
 }
 
 function PhoneCarousel({ screens }: { screens: readonly string[] }) {
+  // Empty slots render a "coming soon" frame rather than requesting a file
+  // that is not there yet.
+  const frames: (string | null)[] = Array.from(
+    { length: Math.max(FRAMES_PER_PERSONA, screens.length) },
+    (_, i) => screens[i] ?? null,
+  )
+
   const wrapperRef = useRef<HTMLDivElement>(null)
   const copyRef = useRef<HTMLDivElement>(null)
   const [loopWidth, setLoopWidth] = useState(0)
@@ -207,8 +219,8 @@ function PhoneCarousel({ screens }: { screens: readonly string[] }) {
               aria-hidden={copy > 0}
               className="flex shrink-0 gap-5 pr-5 md:gap-6 md:pr-6"
             >
-              {screens.map((src) => (
-                <AndroidFrame key={src} src={src} />
+              {frames.map((src, i) => (
+                <AndroidFrame key={`${src ?? "soon"}-${i}`} src={src} />
               ))}
             </div>
           ))}
@@ -234,8 +246,9 @@ function PhoneCarousel({ screens }: { screens: readonly string[] }) {
 }
 
 // Android-style frame: punch-hole camera, thin bezels, side power button.
-function AndroidFrame({ src }: { src: string }) {
+function AndroidFrame({ src }: { src: string | null }) {
   const [failed, setFailed] = useState(false)
+  const showPlaceholder = src === null || failed
 
   return (
     <div className="relative h-[26rem] w-[12.5rem] shrink-0 select-none rounded-[2.1rem] border border-primary/25 bg-black p-1.5 shadow-[0_16px_40px_-16px_rgba(0,0,0,0.85)] md:h-[30rem] md:w-[14.5rem]">
@@ -246,7 +259,7 @@ function AndroidFrame({ src }: { src: string }) {
       <span className="absolute -right-[3px] top-32 h-12 w-[3px] rounded-full bg-white/20" />
 
       <div className="relative h-full w-full overflow-hidden rounded-[1.6rem] bg-muted">
-        {failed ? (
+        {showPlaceholder ? (
           <div className="flex h-full flex-col items-center justify-center gap-3 px-4 text-center">
             <Image
               src="/logo.png"
@@ -256,12 +269,9 @@ function AndroidFrame({ src }: { src: string }) {
               className="h-12 w-12 rounded-xl object-cover opacity-90"
             />
             <p className="text-[11px] leading-relaxed text-muted-foreground">
-              {/* Add screenshot at */}
-              Comming Soon!
-
+              Coming soon
               <br />
               Stay tuned for the app release.
-              {/* <code className="text-foreground">public{src}</code> */}
             </p>
           </div>
         ) : (

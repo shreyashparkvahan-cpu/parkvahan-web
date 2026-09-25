@@ -190,3 +190,15 @@ html::-webkit-scrollbar {
       linear-gradient(to bottom, transparent 0%, black 16%, black 56%, transparent 100%);
   }
 }
+
+/* In-page anchors (the legal contents list, home page sections) glide rather
+   than jump — disabled for anyone who asks for reduced motion. */
+html {
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
