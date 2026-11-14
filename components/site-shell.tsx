@@ -25,7 +25,17 @@ const SOCIALS = [
   { label: "Facebook", href: SOCIAL_URLS.facebook, icon: <Facebook className="h-4 w-4" /> },
 ]
 
-export type ShellVariant = "home" | "about" | "features" | "solutions" | "community" | "faq" | "contact" | "legal" | "none"
+export type ShellVariant =
+  | "home"
+  | "about"
+  | "features"
+  | "solutions"
+  | "earnings"
+  | "community"
+  | "faq"
+  | "contact"
+  | "legal"
+  | "none"
 
 const GLOW = "pointer-events-none absolute rounded-full blur-[120px]"
 
@@ -83,6 +93,18 @@ export function Backdrop({ variant }: { variant: ShellVariant }) {
         <>
           <div className={`${GLOW} -left-40 top-1/4 h-[30rem] w-[30rem] bg-primary/12`} />
           <div className={`${GLOW} -right-40 bottom-1/4 h-[30rem] w-[30rem] bg-primary/12`} />
+        </>
+      )
+    case "earnings":
+      return (
+        <>
+          <div className={`${GLOW} -top-32 -right-32 h-[34rem] w-[34rem] bg-primary/14`} />
+          <div className={`${GLOW} bottom-1/4 -left-32 h-[26rem] w-[26rem] bg-primary/9`} />
+          <div
+            aria-hidden="true"
+            style={GRID_STYLE}
+            className="pointer-events-none absolute inset-0 [mask-image:radial-gradient(ellipse_at_top_right,black,transparent_65%)]"
+          />
         </>
       )
     case "community":
@@ -160,7 +182,7 @@ export function SiteShell({
                   <span className="text-primary">Vahan</span>
                 </span>
               </Link>
-              <ul className="hidden flex-1 items-center justify-center gap-1 lg:flex">
+              <ul className="hidden flex-1 items-center justify-center gap-0 lg:flex xl:gap-1">
                 {NAV.map((navItem) => {
                   const active = pathname === navItem.href
                   return (
@@ -168,7 +190,7 @@ export function SiteShell({
                       <Link
                         href={navItem.href}
                         aria-current={active ? "page" : undefined}
-                        className={`relative block rounded-full px-4 py-1.5 text-sm transition-colors ${
+                        className={`relative block whitespace-nowrap rounded-full px-2.5 py-1.5 text-sm transition-colors xl:px-4 ${
                           active
                             ? "font-semibold text-primary-foreground"
                             : "text-muted-foreground hover:text-foreground"
