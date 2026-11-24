@@ -1,13 +1,15 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  output: process.env.NODE_ENV === 'production' ? 'standalone' : undefined,
+  // Netlify manages its own serverless/edge output via @netlify/plugin-nextjs.
+  // Docker / Cloud Run uses standalone mode.
+  output: process.env.NETLIFY ? undefined : (process.env.NODE_ENV === 'production' ? 'standalone' : undefined),
   typescript: {
     ignoreBuildErrors: true,
   },
   images: {
     unoptimized: true,
   },
- turbopack: {
+  turbopack: {
     root: import.meta.dirname,
   },
   async redirects() {
